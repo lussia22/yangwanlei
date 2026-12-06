@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>情绪与睡眠综合自测平台 · 课堂教学与自我觉察工具</title>
+  <!-- 加载 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 配置 Tailwind 主题色与字体 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF9F6',
+            warmgray: '#F2EFE9',
+            sage: {
+              50: '#F2F7F5',
+              100: '#E0ECE8',
+              200: '#C2D9D1',
+              500: '#3D7A6E',
+              600: '#2E6157',
+              700: '#234B43',
+              800: '#1B3A34'
+            },
+            mist: {
+              50: '#F3F6F9',
+              100: '#E4ECF3',
+              500: '#4A7396',
+              600: '#395B78'
+            },
+            amberwarm: {
+              50: '#FDF8EE',
+              100: '#FAEDD4',
+              600: '#B8741E',
+              700: '#945B14'
+            },
+            rosegentle: {
+              50: '#FDF4F4',
+              100: '#FCE6E6',
+              600: '#C24646',
+              700: '#9E3434'
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF9F6;
+      color: #263238;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .option-btn, .habit-btn {
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .option-btn:active, .habit-btn:active {
+      transform: scale(0.98);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage-200 selection:text-sage-800">
+
+  <!-- 全局轻提示 Toast 容器 -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+  <!-- 顶部隐私保护与伦理声明横幅 -->
+  <header class="bg-sage-700 text-white shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-start sm:items-center gap-2">
+        <svg class="w-5 h-5 text-sage-200 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+        <div>
+          <span class="font-semibold tracking-wide text-sage-100">本地自动默认保存 · 零云端上传与不公开承诺：</span>
+          <span class="text-white/90">您的作答内容与评估状态会自动静默保存在当前设备浏览器本地，绝不上传任何服务器、后台或对外公开。</span>
+        </div>
+      </div>
+      <span class="inline-flex items-center self-start sm:self-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-800 text-sage-100 border border-sage-600 shrink-0">
+        仅作教学与自我觉察参考
+      </span>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 标题与课堂功能栏 -->
+    <section class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80 mb-6">
+      <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 text-sage-700 text-xs font-medium mb-2.5 border border-sage-200/70">
+            <span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>
+            大学生心理健康与睡眠节律课堂实验
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">
+            情绪与睡眠综合自测平台
+          </h1>
+          <p class="text-slate-600 text-sm mt-1.5 leading-relaxed">
+            请先完成<strong>基本信息与生活习惯</strong>及知情同意确认，随后依次完成 <strong>GAD-7（焦虑）</strong>、<strong>PHQ-9（抑郁）</strong> 与 <strong>ISI（失眠严重程度）</strong> 三个标准自评量表。量表分数仅反映近期状态筛查，<strong>不能替代临床医学诊断</strong>。
+          </p>
+        </div>
+
+        <!-- 本地私有存档、教师演示与重置工具按钮 -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0 pt-1">
+          <button type="button" onclick="fillDemoData()" class="px-3 py-2 rounded-xl text-xs font-medium bg-mist-50 text-mist-600 hover:bg-mist-100 border border-mist-200/80 transition flex items-center gap-1.5" title="教师课堂演示专用：自动填充前置示例与典型高唤醒入睡困难量表数据">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            填充示例数据
+          </button>
+          <button type="button" onclick="requestReset()" class="px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 text-slate-600 hover:bg-stone-200/80 border border-stone-200 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            清空重置
+          </button>
+        </div>
+      </div>
+
+      <!-- 总体作答进度条 -->
+      <div class="mt-5 pt-4 border-t border-stone-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mb-1.5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span>前置信息：<strong id="profile-progress-text" class="text-amberwarm-600">未完成</strong></span>
+            <span class="text-stone-300">|</span>
+            <span>量表进度：<strong id="total-answered-text" class="text-sage-700">0 / 23</strong> 题</span>
+          </div>
+          <span id="unanswered-hint" class="text-amberwarm-600 font-medium">请先完成前置信息与知情同意</span>
+        </div>
+        <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+          <div id="total-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 置顶分步导航标签页（含第0步前置信息） -->
+    <nav aria-label="测评步骤切换" class="sticky top-2 z-30 bg-cream/95 backdrop-blur-md py-2 mb-5 rounded-2xl border border-stone-200/80 shadow-sm px-2">
+      <div class="grid grid-cols-5 gap-1 sm:gap-1.5">
+        <button type="button" id="tab-profile" onclick="switchTab('profile')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-sage-600 text-white shadow-sm">
+          <span>0. 基本习惯</span>
+          <span id="badge-profile" class="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white">必填</span>
+        </button>
+        <button type="button" id="tab-gad" onclick="switchTab('gad')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>1. 焦虑 GAD-7</span>
+          <span id="badge-gad" class="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600">0/7</span>
+        </button>
+        <button type="button" id="tab-phq" onclick="switchTab('phq')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>2. 抑郁 PHQ-9</span>
+          <span id="badge-phq" class="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600">0/9</span>
+        </button>
+        <button type="button" id="tab-isi" onclick="switchTab('isi')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>3. 睡眠 ISI</span>
+          <span id="badge-isi" class="text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600">0/7</span>
+        </button>
+        <button type="button" id="tab-result" onclick="switchTab('result')" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition text-slate-600 hover:bg-stone-100">
+          <span>4. 综合报告</span>
+          <span id="badge-result" class="text-[10px] px-1.5 py-0.2 rounded-full bg-mist-100 text-mist-600">待生成</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 模块 0：基本信息与生活习惯（量表前置必选页） -->
+    <section id="panel-profile" class="scale-panel animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80 mb-5 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">基本信息与日常作息习惯</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">请如实填写以下基础信息与近期生活习惯，完成后方可进入正式量表测评。</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 border border-sage-200/60">前置必填 · 仅留存当前内存</span>
+        </div>
+
+        <!-- 1. 基本信息（姓名、性别、年龄） -->
+        <div class="space-y-4">
+          <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-sage-500"></span>
+            一、基本个人资料
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- 姓名 -->
+            <div id="field-name-wrap" class="p-3.5 rounded-xl border border-stone-200/80 bg-cream/50 transition">
+              <label for="input-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                姓名 / 昵称 <span class="text-rosegentle-600">*</span>
+              </label>
+              <input id="input-name" type="text" maxlength="24" placeholder="如：张同学（支持填昵称）"
+                oninput="handleProfileTextInput('name', this.value)"
+                class="w-full px-3 py-2 rounded-lg border border-stone-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-sage-500 focus:ring-1 focus:ring-sage-500">
+              <p class="text-[11px] text-slate-400 mt-1">仅用于页面内称呼，不会导出或发给 AI</p>
+            </div>
+
+            <!-- 性别 -->
+            <div id="field-gender-wrap" class="p-3.5 rounded-xl border border-stone-200/80 bg-cream/50 transition">
+              <span class="block text-xs font-semibold text-slate-700 mb-1.5">
+                性别 <span class="text-rosegentle-600">*</span>
+              </span>
+              <div class="grid grid-cols-3 gap-1.5" id="gender-options-group">
+                <button type="button" onclick="selectGender('男')" data-gender="男" class="habit-btn py-2 px-2 rounded-lg border border-stone-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:border-sage-400">男</button>
+                <button type="button" onclick="selectGender('女')" data-gender="女" class="habit-btn py-2 px-2 rounded-lg border border-stone-200 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:border-sage-400">女</button>
+                <button type="button" onclick="selectGender('不便透露')" data-gender="不便透露" class="habit-btn py-2 px-1.5 rounded-lg border border-stone-200 bg-white text-xs font-medium text-slate-700 hover:border-sage-400">不便透露</button>
+              </div>
+            </div>
+
+            <!-- 年龄 -->
+            <div id="field-age-wrap" class="p-3.5 rounded-xl border border-stone-200/80 bg-cream/50 transition">
+              <label for="input-age" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                年龄（周岁） <span class="text-rosegentle-600">*</span>
+              </label>
+              <input id="input-age" type="number" min="12" max="100" step="1" placeholder="如：20"
+                oninput="handleProfileAgeInput(this.value)"
+                class="w-full px-3 py-2 rounded-lg border border-stone-200 bg-white text-sm text-slate-800 focus:outline-none focus:border-sage-500 focus:ring-1 focus:ring-sage-500">
+              <p class="text-[11px] text-slate-400 mt-1">请输入 12 ~ 100 之间的整数</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 日常生活习惯（8项必选） -->
+        <div class="space-y-4 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-mist-500"></span>
+              二、近期生活与作息习惯（过去两周）
+            </h3>
+            <span id="habits-done-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-stone-100 text-slate-600">已完成 0 / 8 项</span>
+          </div>
+
+          <div id="habits-questions-container" class="space-y-4"></div>
+
+          <!-- 其他生活习惯选填项 -->
+          <div class="p-4 rounded-xl border border-stone-200/80 bg-cream/50">
+            <label for="input-other-habits" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+              其他生活习惯或作息补充说明 <span class="text-xs font-normal text-slate-400">（选填）</span>
+            </label>
+            <textarea id="input-other-habits" rows="2" maxlength="200"
+              placeholder="例如：近期有午休习惯（约30分钟）、正在准备考试/实习、偶有倒时差或夜间兼职等……"
+              oninput="handleProfileTextInput('otherHabits', this.value)"
+              class="w-full px-3 py-2 rounded-lg border border-stone-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-sage-500 focus:ring-1 focus:ring-sage-500 resize-y"></textarea>
+          </div>
+        </div>
+
+        <!-- 3. 隐私保护说明与必须勾选的知情同意 -->
+        <div id="consent-box-wrap" class="rounded-2xl bg-sage-50/80 border border-sage-200 p-4 sm:p-5 space-y-3 transition">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-sage-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+              <div class="font-bold text-sage-800">本地私有保存与非公开隐私边界声明</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-600 text-xs">
+                <li><strong>本机默认自动保存（零云端上传与绝对不公开）</strong>：您填写的基本信息、生活习惯及量表作答会自动静默保存在<strong>当前设备浏览器的本地隔离存储（localStorage）</strong>中，刷新或重新打开页面时自动恢复，<strong>绝不上传至任何服务器或后台数据库，任何外部人员或平台均无法查看</strong>；如需清除可随时点击页面顶部“清空重置”。</li>
+                <li><strong>严格去标识化隔离</strong>：您的<strong>姓名、年龄及生活习惯明细不会进入 AI 辅助解读提示词、复制文本摘要、导出结果卡片或下载方案</strong>中，确保外部使用时的隐私安全。</li>
+                <li><strong>非医疗诊断声明</strong>：本测评工具仅用于高校心理健康课堂教学与个人自我觉察参考，不能替代专业精神心理科或睡眠医学科的临床诊断。</li>
+              </ul>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 pt-2.5 border-t border-sage-200/80 cursor-pointer select-none">
+            <input id="checkbox-consent" type="checkbox" onchange="handleConsentChange(this.checked)"
+              class="mt-0.5 w-4 h-4 rounded border-sage-400 text-sage-600 focus:ring-sage-500 cursor-pointer">
+            <span class="text-xs sm:text-sm font-semibold text-slate-800">
+              我已阅读并理解上述本地私有保存与非公开隐私声明，同意将本次自我觉察数据仅保存在本机浏览器本地 <span class="text-rosegentle-600">*</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- 底部进入量表按钮 -->
+        <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p id="profile-validation-hint" class="text-xs text-slate-500">
+            请完成全部必填项并勾选知情同意后，进入第 1 项焦虑量表。
+          </p>
+          <button type="button" onclick="proceedToScales()"
+            class="px-6 py-3 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <span>保存并进入量表测评 (GAD-7)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 1：GAD-7 -->
+    <section id="panel-gad" class="scale-panel hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">广泛性焦虑量表（GAD-7）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">在<strong>过去两周</strong>里，您有多少时间受到以下问题的困扰？</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 border border-sage-200/60">共 7 题 · 0~21 分</span>
+        </div>
+
+        <div id="gad-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="switchTab('profile')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">
+            返回基本习惯
+          </button>
+          <button type="button" onclick="switchTab('phq')" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+            <span>下一步：抑郁评估 (PHQ-9)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 2：PHQ-9 -->
+    <section id="panel-phq" class="scale-panel hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">患者健康问卷抑郁量表（PHQ-9）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">在<strong>过去两周</strong>里，您有多少时间受到以下任何问题的困扰？</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-mist-50 text-mist-600 border border-mist-200/60">共 9 题 · 0~27 分</span>
+        </div>
+
+        <div id="phq-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="switchTab('gad')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">
+            上一步
+          </button>
+          <button type="button" onclick="switchTab('isi')" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
+            <span>下一步：睡眠评估 (ISI)</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 3：ISI -->
+    <section id="panel-isi" class="scale-panel hidden animate-fade-in">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-stone-200/80 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">失眠严重程度指数（ISI）</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">请评估您在<strong>过去两周</strong>内睡眠问题的严重程度与主观感受（每题 0~4 分）。</p>
+          </div>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amberwarm-50 text-amberwarm-700 border border-amberwarm-200/60">共 7 题 · 0~28 分</span>
+        </div>
+
+        <div id="isi-questions-container" class="space-y-6"></div>
+
+        <div class="mt-8 pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
+          <button type="button" onclick="switchTab('phq')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-sm font-medium transition">
+            上一步
+          </button>
+          <button type="button" onclick="generateAndShowResult()" class="px-5 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>生成综合评估报告</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块 4：综合分析与 AI 提示词结果页 -->
+    <section id="panel-result" class="scale-panel hidden animate-fade-in space-y-6">
+
+      <!-- 未完成提醒横幅（动态显示） -->
+      <div id="incomplete-warning" class="hidden bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amberwarm-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          <div class="flex-1">
+            <h3 class="text-sm font-bold text-amberwarm-700">提示：您还有部分量表题目未作答</h3>
+            <p id="incomplete-detail-text" class="text-xs sm:text-sm text-amberwarm-700/90 mt-1"></p>
+            <button type="button" onclick="jumpToFirstUnanswered()" class="mt-2.5 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amberwarm-600 text-white text-xs font-medium hover:bg-amberwarm-700 transition">
+              立即跳转到未完成题目 →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHQ-9 第9题特别安全关怀卡片（仅当第9题得分 >= 1 时显示） -->
+      <div id="safety-support-card" class="hidden bg-rosegentle-50 border-2 border-rosegentle-600/30 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-rosegentle-100 text-rosegentle-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <h3 class="text-base sm:text-lg font-bold text-rosegentle-700">你并不孤单，专业的支持随时都在</h3>
+            <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+              我们注意到您在情绪自评第 9 题中选择了近期曾出现过“不如死掉或伤害自己”的念头。请先给自己一点温柔的接纳——产生这些念头往往意味着你正承受着超出负荷的压力或疲惫，而<strong>寻求帮助是保护自己最勇敢的方式</strong>。
+            </p>
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-white/90 rounded-xl p-3.5 border border-rosegentle-600/15">
+                <div class="font-bold text-slate-800">校内即时支持渠道</div>
+                <p class="text-slate-600 mt-1">请联系所在高校<strong>心理健康教育与咨询中心</strong>预约面谈，或告知信任的辅导员、导师与亲友陪伴。</p>
+              </div>
+              <div class="bg-white/90 rounded-xl p-3.5 border border-rosegentle-600/15">
+                <div class="font-bold text-slate-800">24 小时免费心理援助热线</div>
+                <ul class="text-slate-600 mt-1 space-y-0.5">
+                  <li>• 全国心理援助热线：<strong>12356</strong>（或当地 12320-5）</li>
+                  <li>• 北京心理危机研究与干预中心：<strong>800-810-1117</strong> / <strong>010-82951332</strong></li>
+                  <li>• 紧急医疗求助：<strong>120</strong> 或前往医院心理/精神科门诊</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. 三大维度得分总览卡片 -->
+      <div id="score-cards-wrapper" class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">
+              <span id="report-greeting-name" class="text-sage-700"></span>三维情绪与睡眠状态筛查概览
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">生成时间：<span id="report-timestamp">--</span> · 已自动同步至本机私有存储（不上传、不公开）</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyTextSummary()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-medium transition flex items-center gap-1.5" title="仅复制去标识化量表分值摘要">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              复制文本摘要
+            </button>
+            <button type="button" onclick="downloadResultCardImage()" class="px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-medium transition flex items-center gap-1.5" title="导出不含姓名、年龄与习惯明细的结果卡片">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              导出本地结果卡片
+            </button>
+          </div>
+        </div>
+
+        <!-- 三个量表得分卡片网格 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- GAD-7 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">焦虑水平 · GAD-7</span>
+                <span id="gad-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-800">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="gad-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 21 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="gad-score-bar" class="h-full bg-sage-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="gad-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+
+          <!-- PHQ-9 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">抑郁情绪 · PHQ-9</span>
+                <span id="phq-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-mist-100 text-mist-600">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="phq-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 27 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="phq-score-bar" class="h-full bg-mist-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="phq-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+
+          <!-- ISI 卡片 -->
+          <div class="rounded-2xl p-4 sm:p-5 bg-cream border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">失眠程度 · ISI</span>
+                <span id="isi-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberwarm-100 text-amberwarm-700">--</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="isi-score-val" class="text-3xl font-extrabold text-slate-800">0</span>
+                <span class="text-xs text-slate-400">/ 28 分</span>
+              </div>
+              <div class="mt-3 w-full h-2.5 bg-stone-200/70 rounded-full overflow-hidden">
+                <div id="isi-score-bar" class="h-full bg-amberwarm-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <p id="isi-desc-text" class="mt-3 text-xs text-slate-600 leading-relaxed">--</p>
+          </div>
+        </div>
+
+        <!-- 本地个人作息节律对照参考（仅页面内存可见，不进入导出/复制/AI） -->
+        <div class="mt-5 pt-4 border-t border-stone-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-mist-500"></span>
+              本地作息与生活习惯自我对照参考（仅当前页面可见，绝不写入摘要、图片或 AI 提示词）
+            </span>
+            <button type="button" onclick="switchTab('profile')" class="text-[11px] text-sage-700 hover:underline">修改基本习惯</button>
+          </div>
+          <div id="local-habit-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <p id="local-other-habit-note" class="hidden mt-2 text-xs text-slate-500 bg-cream px-3 py-2 rounded-lg border border-stone-200/70"></p>
+        </div>
+      </div>
+
+      <!-- 2. 多维可视化展示面板（原生 SVG 纯离线矢量渲染） -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-mist-100 text-mist-600 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">身心状态与作息节律多维可视化图谱</h3>
+              <p class="text-xs text-slate-500">基于三维量表结构化拆解与生活习惯负荷生成的本地可视化分析</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-cream text-slate-500 border border-stone-200/80">本地矢量引擎 · 实时联动</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- 左图：六维状态雷达图 -->
+          <div class="rounded-2xl bg-cream/70 border border-stone-200/80 p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+              <h4 class="text-xs sm:text-sm font-bold text-slate-800">一、六维心理与睡眠负荷雷达图</h4>
+              <span class="text-[11px] text-slate-400">外圈代表较高负荷</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3">综合衡量情绪与作息行为对身心恢复力的影响分布</p>
+            <div id="radar-chart-container" class="flex-1 flex items-center justify-center min-h-[240px]"></div>
+            <div id="radar-legend-note" class="mt-2 pt-2.5 border-t border-stone-200/60 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2"></div>
+          </div>
+
+          <!-- 右图：ISI 睡眠亚维度剖面 + 高频困扰热力柱状图 -->
+          <div class="rounded-2xl bg-cream/70 border border-stone-200/80 p-4 sm:p-5 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-800">二、ISI 睡眠障碍亚维度结构剖析</h4>
+                <span class="text-[11px] text-slate-400">单项满分 4 分</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mb-3">区分“入睡困难 / 夜间易醒 / 早醒 / 日间干扰”主导类型</p>
+              <div id="isi-subchart-container" class="space-y-2.5"></div>
+            </div>
+
+            <div class="pt-3.5 border-t border-stone-200/70">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs sm:text-sm font-bold text-slate-800">三、量表划界区间定位标尺</h4>
+                <span class="text-[11px] text-slate-400">当前得分所处临床筛查带</span>
+              </div>
+              <div id="severity-band-container" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 双向循环机制与组合模式解析 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">情绪与睡眠“双向循环”组合模式解析</h3>
+            <p class="text-xs text-slate-500">基于您当前的分值结构与高频困扰条目生成的模式观察</p>
+          </div>
+        </div>
+
+        <div id="pattern-analysis-box" class="bg-sage-50/70 border border-sage-200/70 rounded-xl p-4 sm:p-5 text-sm text-slate-700 leading-relaxed space-y-2.5">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- 4. 大学生用户画像识别与分层求助途径推荐 -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-stone-200/80 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-stone-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amberwarm-100 text-amberwarm-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">大学生用户画像匹配与状态分流</h3>
+              <p class="text-xs text-slate-500">结合年龄阶段、作息习惯特征与三维筛查等级生成的个人状态画像</p>
+            </div>
+          </div>
+          <span id="persona-stage-badge" class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full bg-sage-100 text-sage-800 border border-sage-200">画像生成中</span>
+        </div>
+
+        <!-- 用户画像卡片 -->
+        <div id="user-persona-box" class="rounded-2xl bg-gradient-to-br from-sage-50/90 via-cream to-mist-50/70 border border-sage-200/80 p-4 sm:p-5">
+          <!-- 动态填充 -->
+        </div>
+
+      </div>
+
+      <!-- 5. 大学生个性化节律与情绪调整方案（支持一键下载） -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-sage-200/90 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-stone-100">
+          <div class="flex items-start sm:items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-800">个性化情绪与睡眠节律调整方案（14天行动指南）</h3>
+              <p class="text-xs text-slate-500 mt-0.5">针对宿舍集体生活、课业节奏及您的具体习惯（如熬夜、睡前刷屏、咖啡因等）定制</p>
+            </div>
+          </div>
+
+          <!-- 下载方案按钮组 -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="downloadActionPlan('md')" class="px-3.5 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="下载结构化 Markdown 调整方案文件">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              下载方案 (.md)
+            </button>
+            <button type="button" onclick="downloadActionPlan('txt')" class="px-3.5 py-2 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-800 border border-sage-200 text-xs font-semibold transition flex items-center gap-1.5" title="下载纯文本格式调整方案，方便手机备忘录打开">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              下载文本 (.txt)
+            </button>
+            <button type="button" onclick="downloadActionPlan('html')" class="px-3.5 py-2 rounded-xl bg-mist-50 hover:bg-mist-100 text-mist-600 border border-mist-200 text-xs font-semibold transition flex items-center gap-1.5" title="下载可离线浏览与打印的单页手账报告">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              离线打印版 (.html)
+            </button>
+          </div>
+        </div>
+
+        <!-- 方案具体内容展示区 -->
+        <div id="action-plan-preview" class="space-y-4">
+          <!-- 动态填充 -->
+        </div>
+
+        <div class="rounded-xl bg-cream border border-stone-200/80 px-4 py-3 text-[11px] sm:text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+          <span>💡 隐私说明：下载的方案文件完全在您浏览器本地生成，默认不包含您的姓名与年龄（仅含去标识化画像标签与调整建议）。</span>
+          <span class="text-sage-700 font-medium shrink-0">建议保存至手机备忘录逐日打卡</span>
+        </div>
+      </div>
+
+      <!-- 6. AI 辅助解读提示词生成器（去标识化） -->
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-mist-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-mist-600 mb-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              课堂 AI 协同工具 · 严格去标识化设计
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">AI 辅助解读提示词生成器</h3>
+            <p class="text-xs text-slate-500 mt-0.5">已自动剥离姓名、年龄及个人生活习惯细节，仅保留量表分值区间与睡眠特征，可安全粘贴至任意 AI 对话框。</p>
+          </div>
+          <button type="button" onclick="copyAIPrompt()" class="px-4 py-2.5 rounded-xl bg-mist-600 hover:bg-mist-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 0 002 2z"/></svg>
+            一键复制去问 AI
+          </button>
+        </div>
+
+        <div class="relative">
+          <textarea id="ai-prompt-output" rows="8" readonly class="w-full rounded-xl bg-mist-50/70 border border-mist-200 p-3.5 text-xs sm:text-sm text-slate-700 font-mono leading-relaxed focus:outline-none resize-y"></textarea>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2">
+          * 课堂使用提示：AI 生成的作息微建议仅供灵感参考，请结合自身课表与宿舍实际情况进行批判性删改；若量表提示中重度困扰，请优先寻求专业心理咨询或医疗支持。
+        </p>
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- 页脚声明 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-slate-400 border-t border-stone-200/60 mt-4">
+    <p>情绪与睡眠综合自测平台 · 仅供高校课堂教学与自我觉察参考，不构成任何医学或临床心理诊断结论。</p>
+  </footer>
+
+  <!-- 隐藏 Canvas 用于导出本地结果图片 -->
+  <canvas id="export-canvas" class="hidden"></canvas>
+
+  <script>
+    // ==========================================
+    // 1. 前置生活习惯与标准量表数据结构定义
+    // ==========================================
+    const HABIT_ITEMS = [
+      {
+        key: 'exercise',
+        label: '1. 规律体育运动（单次 ≥ 30 分钟中等强度活动）',
+        shortLabel: '规律运动',
+        options: ['几乎不运动', '每周 1~2 次', '每周 3~4 次', '每周 ≥ 5 次']
+      },
+      {
+        key: 'shortVideo',
+        label: '2. 日均刷短视频 / 社交媒体信息流时长',
+        shortLabel: '短视频时长',
+        options: ['< 1 小时', '1 ~ 2 小时', '2 ~ 4 小时', '> 4 小时']
+      },
+      {
+        key: 'gaming',
+        label: '3. 日均电子游戏（手游 / 端游 / 主机）时长',
+        shortLabel: '游戏时长',
+        options: ['几乎不玩', '< 1 小时', '1 ~ 3 小时', '> 3 小时']
+      },
+      {
+        key: 'smoking',
+        label: '4. 吸烟情况（含传统卷烟与电子烟）',
+        shortLabel: '吸烟情况',
+        options: ['从不吸烟', '已戒烟 / 极少社交吸', '偶尔吸烟', '每天吸烟']
+      },
+      {
+        key: 'drinking',
+        label: '5. 饮酒情况（含啤酒、果酒、白酒等）',
+        shortLabel: '饮酒情况',
+        options: ['从不饮酒', '每月 ≤ 1 次', '每周 1~2 次', '每周 ≥ 3 次']
+      },
+      {
+        key: 'caffeine',
+        label: '6. 咖啡因摄入（咖啡、浓茶、奶茶、功能饮料等）',
+        shortLabel: '咖啡因摄入',
+        options: ['几乎不喝', '每周 1~3 杯', '每天 1 杯（多在上午）', '每天 ≥ 2 杯或午后仍喝']
+      },
+      {
+        key: 'stayUpLate',
+        label: '7. 熬夜频率（晚于 00:30 入睡）',
+        shortLabel: '熬夜频率',
+        options: ['几乎不熬夜', '每周 1~2 天', '每周 3~4 天', '几乎每天']
+      },
+      {
+        key: 'bedtimeScreen',
+        label: '8. 睡前 1 小时内使用手机 / 平板 / 电脑屏幕情况',
+        shortLabel: '睡前屏幕',
+        options: ['基本不使用', '偶尔使用（< 15 分钟）', '经常使用（15~45 分钟）', '每天睡前刷屏幕 > 45 分钟']
+      }
+    ];
+
+    const FREQUENCY_OPTIONS_4 = [
+      { score: 0, label: '0分 · 完全不会' },
+      { score: 1, label: '1分 · 好几天' },
+      { score: 2, label: '2分 · 一半以上的天数' },
+      { score: 3, label: '3分 · 几乎每天' }
+    ];
+
+    const GAD7_QUESTIONS = [
+      '1. 感觉紧张、焦虑或急切',
+      '2. 不能够停止或控制担忧',
+      '3. 对各种各样的事情担忧过多',
+      '4. 很难放松下来',
+      '5. 由于不安而无法静坐',
+      '6. 变得容易烦恼或急躁',
+      '7. 感到似乎将有可怕的事情发生而害怕'
+    ];
+
+    const PHQ9_QUESTIONS = [
+      '1. 做事时提不起劲或没有兴趣',
+      '2. 感到心情低落、沮丧或绝望',
+      '3. 入睡困难、睡不安稳或睡眠过多',
+      '4. 感觉疲倦或没有活力',
+      '5. 食欲不振或吃太多',
+      '6. 觉得自己很糟——或觉得自己很失败，或让自己或家人失望',
+      '7. 对事物专注有困难，例如阅读报纸或看电视时',
+      '8. 动作或说话速度缓慢到别人已经察觉？或正好相反——烦躁或坐立不安、动来动去的情况更胜于平常',
+      '9. 有不如死掉或用某种方式伤害自己的念头'
+    ];
+
+    const ISI_ITEMS = [
+      {
+        text: '1. 入睡困难（躺在床上难以入睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '2. 维持睡眠困难（夜间易醒或醒后难以再睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '3. 早醒（比预期时间过早醒来且无法再睡）的严重程度',
+        options: ['0分 · 无', '1分 · 轻度', '2分 · 中度', '3分 · 重度', '4分 · 极重度']
+      },
+      {
+        text: '4. 您对目前睡眠模式的满意度如何？',
+        options: ['0分 · 非常满意', '1分 · 满意', '2分 · 一般', '3分 · 不满意', '4分 · 非常不满意']
+      },
+      {
+        text: '5. 您认为别人能在多大程度上察觉到您的睡眠问题影响了您的生活质量？',
+        options: ['0分 · 完全没有察觉', '1分 · 稍微察觉', '2分 · 有些察觉', '3分 · 明显察觉', '4分 · 非常明显察觉']
+      },
+      {
+        text: '6. 您对目前的睡眠问题有多担心或苦恼？',
+        options: ['0分 · 完全不担心', '1分 · 稍微担心', '2分 · 有些担心', '3分 · 非常担心', '4分 · 极其担心']
+      },
+      {
+        text: '7. 您认为睡眠问题在多大程度上干扰了您的日间功能（如白天疲劳、注意力、情绪等）？',
+        options: ['0分 · 完全没有干扰', '1分 · 稍微干扰', '2分 · 有些干扰', '3分 · 明显干扰', '4分 · 极度干扰']
+      }
+    ];
+
+    // 本地私有存储键名（仅保存在当前用户设备浏览器 localStorage，零云端上传、绝不公开）
+    const STORAGE_KEYS = {
+      DRAFT: 'psy_sleep_private_draft_v1'
+    };
+
+    // 状态存储（内存实时状态 + 本机浏览器私有 localStorage 持久化）
+    const state = {
+      profile: {
+        name: '',
+        gender: null,
+        age: '',
+        habits: {
+          exercise: null,
+          shortVideo: null,
+          gaming: null,
+          smoking: null,
+          drinking: null,
+          caffeine: null,
+          stayUpLate: null,
+          bedtimeScreen: null
+        },
+        otherHabits: '',
+        consentAgreed: false
+      },
+      gad: new Array(7).fill(null),
+      phq: new Array(9).fill(null),
+      isi: new Array(7).fill(null),
+      activeTab: 'profile',
+      resetPending: false,
+      resetTimer: null,
+      latestReportContext: null // 暂存最新生成的报告与方案数据供下载
+    };
+
+    // ==========================================
+    // 2. 初始化与页面渲染
+    // ==========================================
+    function init() {
+      renderHabitQuestions();
+      renderStandardQuestions('gad', GAD7_QUESTIONS, FREQUENCY_OPTIONS_4);
+      renderStandardQuestions('phq', PHQ9_QUESTIONS, FREQUENCY_OPTIONS_4);
+      renderISIQuestions();
+      restoreDraftFromLocal();
+      updateProgressUI();
+    }
+
+    function renderHabitQuestions() {
+      const container = document.getElementById('habits-questions-container');
+      container.innerHTML = HABIT_ITEMS.map(item => `
+        <div id="habit-block-${item.key}" class="p-4 rounded-xl border border-stone-200/70 bg-cream/60 transition">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
+              ${item.label} <span class="text-rosegentle-600">*</span>
+            </p>
+            <span id="habit-status-${item.key}" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0">未选</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            ${item.options.map(opt => `
+              <button type="button"
+                onclick="selectHabitOption('${item.key}', '${opt}')"
+                data-habit="${item.key}" data-val="${opt}"
+                class="habit-btn text-left px-3 py-2 rounded-xl border border-stone-200 bg-white hover:border-sage-400 hover:bg-sage-50/60 text-xs text-slate-700 font-medium flex items-center justify-between">
+                <span>${opt}</span>
+                <span class="check-dot w-2 h-2 rounded-full bg-transparent shrink-0 ml-1"></span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStandardQuestions(scaleKey, questions, options) {
+      const container = document.getElementById(`${scaleKey}-questions-container`);
+      container.innerHTML = questions.map((qText, qIdx) => {
+        const isSafetyItem = (scaleKey === 'phq' && qIdx === 8);
+        return `
+          <div id="${scaleKey}-q-${qIdx}" class="question-block p-4 rounded-xl border ${isSafetyItem ? 'border-amberwarm-200/80 bg-amberwarm-50/30' : 'border-stone-200/70 bg-cream/60'} transition">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${qText}</p>
+              <span id="${scaleKey}-status-${qIdx}" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0">未选</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              ${options.map(opt => `
+                <button type="button"
+                  onclick="selectOption('${scaleKey}', ${qIdx}, ${opt.score})"
+                  data-scale="${scaleKey}" data-q="${qIdx}" data-score="${opt.score}"
+                  class="option-btn text-left px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white hover:border-sage-400 hover:bg-sage-50/60 text-xs sm:text-sm text-slate-700 font-medium flex items-center justify-between">
+                  <span>${opt.label}</span>
+                  <span class="check-dot w-2 h-2 rounded-full bg-transparent"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderISIQuestions() {
+      const container = document.getElementById('isi-questions-container');
+      container.innerHTML = ISI_ITEMS.map((item, qIdx) => {
+        return `
+          <div id="isi-q-${qIdx}" class="question-block p-4 rounded-xl border border-stone-200/70 bg-cream/60 transition">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <p class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${item.text}</p>
+              <span id="isi-status-${qIdx}" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0">未选</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+              ${item.options.map((optLabel, score) => `
+                <button type="button"
+                  onclick="selectOption('isi', ${qIdx}, ${score})"
+                  data-scale="isi" data-q="${qIdx}" data-score="${score}"
+                  class="option-btn text-left px-3 py-2.5 rounded-xl border border-stone-200 bg-white hover:border-sage-400 hover:bg-sage-50/60 text-xs sm:text-sm text-slate-700 font-medium flex items-center justify-between">
+                  <span>${optLabel}</span>
+                  <span class="check-dot w-2 h-2 rounded-full bg-transparent"></span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 3. 前置基本信息与生活习惯交互与校验
+    // ==========================================
+    function handleProfileTextInput(field, val) {
+      state.profile[field] = val;
+      if (field === 'name' && val.trim().length > 0) {
+        document.getElementById('field-name-wrap').classList.remove('ring-2', 'ring-amberwarm-500');
+      }
+      updateProgressUI();
+      saveDraftToLocal();
+    }
+
+    function handleProfileAgeInput(val) {
+      state.profile.age = val;
+      const ageNum = Number(val);
+      if (val !== '' && Number.isInteger(ageNum) && ageNum >= 12 && ageNum <= 100) {
+        document.getElementById('field-age-wrap').classList.remove('ring-2', 'ring-amberwarm-500');
+      }
+      updateProgressUI();
+      saveDraftToLocal();
+    }
+
+    function selectGender(genderVal) {
+      state.profile.gender = genderVal;
+      const wrap = document.getElementById('field-gender-wrap');
+      wrap.classList.remove('ring-2', 'ring-amberwarm-500');
+      wrap.querySelectorAll('button[data-gender]').forEach(btn => {
+        if (btn.getAttribute('data-gender') === genderVal) {
+          btn.classList.remove('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+        }
+      });
+      updateProgressUI();
+      saveDraftToLocal();
+    }
+
+    function selectHabitOption(habitKey, val) {
+      state.profile.habits[habitKey] = val;
+      const block = document.getElementById(`habit-block-${habitKey}`);
+      block.classList.remove('ring-2', 'ring-amberwarm-500');
+
+      block.querySelectorAll('.habit-btn').forEach(btn => {
+        const dot = btn.querySelector('.check-dot');
+        if (btn.getAttribute('data-val') === val) {
+          btn.classList.remove('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-white');
+        } else {
+          btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      const statusBadge = document.getElementById(`habit-status-${habitKey}`);
+      statusBadge.textContent = '已选';
+      statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 shrink-0';
+
+      updateProgressUI();
+      saveDraftToLocal();
+    }
+
+    function handleConsentChange(checked) {
+      state.profile.consentAgreed = checked;
+      if (checked) {
+        document.getElementById('consent-box-wrap').classList.remove('ring-2', 'ring-amberwarm-500');
+      }
+      updateProgressUI();
+      saveDraftToLocal();
+    }
+
+    function validateProfileStep(highlightMissing = false) {
+      const missingList = [];
+      let firstInvalidEl = null;
+
+      if (!state.profile.name || state.profile.name.trim().length === 0) {
+        missingList.push('姓名/昵称');
+        const el = document.getElementById('field-name-wrap');
+        if (highlightMissing) el.classList.add('ring-2', 'ring-amberwarm-500');
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+
+      if (!state.profile.gender) {
+        missingList.push('性别');
+        const el = document.getElementById('field-gender-wrap');
+        if (highlightMissing) el.classList.add('ring-2', 'ring-amberwarm-500');
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+
+      const ageNum = Number(state.profile.age);
+      if (state.profile.age === '' || !Number.isInteger(ageNum) || ageNum < 12 || ageNum > 100) {
+        missingList.push('有效年龄（12~100岁）');
+        const el = document.getElementById('field-age-wrap');
+        if (highlightMissing) el.classList.add('ring-2', 'ring-amberwarm-500');
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+
+      HABIT_ITEMS.forEach(item => {
+        if (!state.profile.habits[item.key]) {
+          missingList.push(item.shortLabel);
+          const el = document.getElementById(`habit-block-${item.key}`);
+          if (highlightMissing) el.classList.add('ring-2', 'ring-amberwarm-500');
+          if (!firstInvalidEl) firstInvalidEl = el;
+        }
+      });
+
+      if (!state.profile.consentAgreed) {
+        missingList.push('勾选知情同意声明');
+        const el = document.getElementById('consent-box-wrap');
+        if (highlightMissing) el.classList.add('ring-2', 'ring-amberwarm-500');
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+
+      return {
+        valid: missingList.length === 0,
+        missingList,
+        firstInvalidEl
+      };
+    }
+
+    function proceedToScales() {
+      const check = validateProfileStep(true);
+      if (!check.valid) {
+        showToast(`请先完成前置信息：${check.missingList.slice(0, 3).join('、')}${check.missingList.length > 3 ? '等' : ''}`);
+        if (check.firstInvalidEl) {
+          check.firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+      switchTab('gad');
+    }
+
+    // ==========================================
+    // 4. 量表交互逻辑：选择答案、切换标签、进度更新
+    // ==========================================
+    function selectOption(scaleKey, qIdx, score) {
+      state[scaleKey][qIdx] = score;
+
+      const block = document.getElementById(`${scaleKey}-q-${qIdx}`);
+      block.classList.remove('ring-2', 'ring-amberwarm-500');
+      const buttons = block.querySelectorAll('.option-btn');
+      buttons.forEach(btn => {
+        const btnScore = Number(btn.getAttribute('data-score'));
+        const dot = btn.querySelector('.check-dot');
+        if (btnScore === score) {
+          btn.classList.remove('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.remove('bg-transparent');
+          dot.classList.add('bg-white');
+        } else {
+          btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+          btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      const statusBadge = document.getElementById(`${scaleKey}-status-${qIdx}`);
+      statusBadge.textContent = `已选 ${score} 分`;
+      statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 shrink-0';
+
+      updateProgressUI();
+      saveDraftToLocal();
+
+      if (state.activeTab === 'result') {
+        calculateAndRenderReport(false);
+      }
+    }
+
+    function updateProgressUI() {
+      const habitsDone = HABIT_ITEMS.filter(item => Boolean(state.profile.habits[item.key])).length;
+      document.getElementById('habits-done-badge').textContent = `已完成 ${habitsDone} / ${HABIT_ITEMS.length} 项`;
+
+      const profileCheck = validateProfileStep(false);
+      const profileProgressText = document.getElementById('profile-progress-text');
+      const badgeProfile = document.getElementById('badge-profile');
+      const validationHint = document.getElementById('profile-validation-hint');
+
+      if (profileCheck.valid) {
+        profileProgressText.textContent = '已完成';
+        profileProgressText.className = 'text-sage-700 font-semibold';
+        badgeProfile.textContent = '已就绪';
+        validationHint.textContent = '前置信息与知情同意已全部完成，可随时进入量表作答。';
+        validationHint.className = 'text-xs text-sage-700 font-medium';
+      } else {
+        profileProgressText.textContent = `尚缺 ${profileCheck.missingList.length} 项`;
+        profileProgressText.className = 'text-amberwarm-600 font-semibold';
+        badgeProfile.textContent = '必填';
+        validationHint.textContent = `尚缺：${profileCheck.missingList.slice(0, 4).join('、')}${profileCheck.missingList.length > 4 ? '…' : ''}`;
+        validationHint.className = 'text-xs text-amberwarm-600 font-medium';
+      }
+
+      const gadDone = state.gad.filter(v => v !== null).length;
+      const phqDone = state.phq.filter(v => v !== null).length;
+      const isiDone = state.isi.filter(v => v !== null).length;
+      const totalDone = gadDone + phqDone + isiDone;
+      const totalAll = 23;
+
+      document.getElementById('badge-gad').textContent = `${gadDone}/7`;
+      document.getElementById('badge-phq').textContent = `${phqDone}/9`;
+      document.getElementById('badge-isi').textContent = `${isiDone}/7`;
+
+      const badgeResult = document.getElementById('badge-result');
+      if (!profileCheck.valid) {
+        badgeResult.textContent = '未解锁';
+      } else if (totalDone === totalAll) {
+        badgeResult.textContent = '已就绪';
+      } else if (totalDone > 0) {
+        badgeResult.textContent = '可预览';
+      } else {
+        badgeResult.textContent = '待生成';
+      }
+
+      document.getElementById('total-answered-text').textContent = `${totalDone} / ${totalAll}`;
+
+      const profileUnits = (12 - profileCheck.missingList.length);
+      const totalWeight = 12 + totalAll;
+      const currentWeight = Math.max(0, profileUnits) + totalDone;
+      const pct = Math.round((currentWeight / totalWeight) * 100);
+      document.getElementById('total-progress-bar').style.width = `${pct}%`;
+
+      const hintEl = document.getElementById('unanswered-hint');
+      if (!profileCheck.valid) {
+        hintEl.textContent = '请先完成前置信息与知情同意';
+        hintEl.className = 'text-amberwarm-600 font-medium';
+      } else if (totalDone === totalAll) {
+        hintEl.textContent = '全部前置与 23 道量表题已完成，可查看综合报告';
+        hintEl.className = 'text-sage-700 font-semibold';
+      } else {
+        hintEl.textContent = `量表尚有 ${totalAll - totalDone} 题未完成`;
+        hintEl.className = 'text-amberwarm-600 font-medium';
+      }
+    }
+
+    function switchTab(tabKey) {
+      if (tabKey !== 'profile') {
+        const check = validateProfileStep(true);
+        if (!check.valid) {
+          showToast('请先完成“基本信息与生活习惯”并勾选知情同意后，再进入量表');
+          if (state.activeTab !== 'profile') {
+            tabKey = 'profile';
+          } else {
+            if (check.firstInvalidEl) {
+              check.firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+          }
+        }
+      }
+
+      state.activeTab = tabKey;
+
+      document.querySelectorAll('.scale-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabKey}`).classList.remove('hidden');
+
+      const tabKeys = ['profile', 'gad', 'phq', 'isi', 'result'];
+      tabKeys.forEach(k => {
+        const btn = document.getElementById(`tab-${k}`);
+        const badge = document.getElementById(`badge-${k}`);
+        if (k === tabKey) {
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition bg-sage-600 text-white shadow-sm';
+          badge.className = 'text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white';
+        } else {
+          btn.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition text-slate-600 hover:bg-stone-100';
+          badge.className = k === 'result'
+            ? 'text-[10px] px-1.5 py-0.2 rounded-full bg-mist-100 text-mist-600'
+            : 'text-[10px] px-1.5 py-0.2 rounded-full bg-stone-200/80 text-slate-600';
+        }
+      });
+
+      if (tabKey === 'result') {
+        calculateAndRenderReport(false);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function generateAndShowResult() {
+      const check = validateProfileStep(true);
+      if (!check.valid) {
+        switchTab('profile');
+        return;
+      }
+      switchTab('result');
+      calculateAndRenderReport(true);
+      saveDraftToLocal();
+    }
+
+    // ==========================================
+    // 5. 计分规则、多维可视化、大学生画像与可下载方案
+    // ==========================================
+    function getGADLevel(score) {
+      if (score <= 4) return { level: 0, label: '无 / 极轻微焦虑', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', hex: '#3D7A6E', desc: '近期情绪整体平稳，偶有紧张属于正常适应性反应。' };
+      if (score <= 9) return { level: 1, label: '轻度焦虑提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', hex: '#4A7396', desc: '存在一定程度的担忧或紧绷感，建议关注学业/生活压力源并练习放松。' };
+      if (score <= 14) return { level: 2, label: '中度焦虑提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', hex: '#B8741E', desc: '持续担忧与难以放松已较明显，可能伴随入睡慢或注意力分散，建议主动调节或预约校内心理咨询。' };
+      return { level: 3, label: '重度焦虑提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', hex: '#C24646', desc: '焦虑负荷较高，可能显著影响日常学习与休息，强烈建议寻求学校心理中心或专业医生评估支持。' };
+    }
+
+    function getPHQLevel(score) {
+      if (score <= 4) return { level: 0, label: '无 / 极轻微情绪低落', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', hex: '#3D7A6E', desc: '近期情绪活力良好，兴趣与精力基本维持在常态水平。' };
+      if (score <= 9) return { level: 1, label: '轻度抑郁情绪提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', hex: '#4A7396', desc: '近期偶有提不起劲或疲惫感，可通过规律作息、适度运动与社交支持进行自我照护。' };
+      if (score <= 14) return { level: 2, label: '中度抑郁情绪提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', hex: '#B8741E', desc: '情绪低落、精力下降或专注困难持续存在，建议与信任的师友交流并预约心理咨询。' };
+      if (score <= 19) return { level: 3, label: '中重度抑郁情绪提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', hex: '#C24646', desc: '情绪困扰较深，已对学习生活造成明显负担，建议尽快联系高校心理咨询中心或专业医疗机构。' };
+      return { level: 4, label: '重度抑郁情绪提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', hex: '#C24646', desc: '情绪负荷非常沉重，请务必寻求专业精神心理科医生与校内心理支持系统的及时帮助。' };
+    }
+
+    function getISILevel(score) {
+      if (score <= 7) return { level: 0, label: '无临床显著失眠', color: 'bg-sage-100 text-sage-800', bar: 'bg-sage-500', hex: '#3D7A6E', desc: '睡眠节律与睡眠满意度整体良好，继续保持规律的起床与睡前习惯即可。' };
+      if (score <= 14) return { level: 1, label: '阈下 / 轻度失眠提示', color: 'bg-mist-100 text-mist-600', bar: 'bg-mist-500', hex: '#4A7396', desc: '存在一定入睡延迟、易醒或日间困倦，通常通过固定起床时间与睡前降唤起即可明显改善。' };
+      if (score <= 21) return { level: 2, label: '中度临床失眠提示', color: 'bg-amberwarm-100 text-amberwarm-700', bar: 'bg-amberwarm-600', hex: '#B8741E', desc: '睡眠障碍已较明显干扰日间精力与情绪稳定性，建议结合睡眠卫生调整并咨询专业人员。' };
+      return { level: 3, label: '重度临床失眠提示', color: 'bg-rosegentle-100 text-rosegentle-700', bar: 'bg-rosegentle-600', hex: '#C24646', desc: '严重失眠正在持续消耗身心恢复力，建议前往医院睡眠医学科或精神心理科进行规范评估。' };
+    }
+
+    // 计算习惯风险指数（用于六维雷达图本地展示）
+    function computeHabitMetrics() {
+      const h = state.profile.habits;
+      const idxOf = (key) => {
+        const item = HABIT_ITEMS.find(i => i.key === key);
+        const idx = item ? item.options.indexOf(h[key]) : 0;
+        return idx >= 0 ? idx : 0; // 0~3
+      };
+      // 运动保护因子：0=几乎不运动(风险3) -> 3=每周>=5次(风险0)
+      const exerciseRisk = 3 - idxOf('exercise');
+      const lateRisk = idxOf('stayUpLate');
+      const screenRisk = Math.max(idxOf('bedtimeScreen'), Math.round((idxOf('shortVideo') + idxOf('gaming')) / 2));
+      const substanceRisk = Math.max(idxOf('caffeine'), idxOf('smoking'), idxOf('drinking'));
+
+      // 归一化到 0~100
+      const circadianLoad = Math.round(((lateRisk * 0.6 + screenRisk * 0.4) / 3) * 100);
+      const stimulantLoad = Math.round(((substanceRisk * 0.6 + exerciseRisk * 0.4) / 3) * 100);
+      return {
+        circadianLoad: Math.min(100, Math.max(5, circadianLoad)),
+        stimulantLoad: Math.min(100, Math.max(5, stimulantLoad)),
+        exerciseIdx: idxOf('exercise'),
+        lateIdx: lateRisk,
+        screenIdx: idxOf('bedtimeScreen'),
+        shortVideoIdx: idxOf('shortVideo'),
+        gamingIdx: idxOf('gaming'),
+        caffeineIdx: idxOf('caffeine'),
+        smokingIdx: idxOf('smoking'),
+        drinkingIdx: idxOf('drinking')
+      };
+    }
+
+    function calculateAndRenderReport(showToastNotify) {
+      const missingDetails = [];
+      const gadMissing = state.gad.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+      const phqMissing = state.phq.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+      const isiMissing = state.isi.map((v, i) => v === null ? i + 1 : null).filter(Boolean);
+
+      if (gadMissing.length) missingDetails.push(`GAD-7 第 ${gadMissing.join('、')} 题`);
+      if (phqMissing.length) missingDetails.push(`PHQ-9 第 ${phqMissing.join('、')} 题`);
+      if (isiMissing.length) missingDetails.push(`ISI 第 ${isiMissing.join('、')} 题`);
+
+      const warningBox = document.getElementById('incomplete-warning');
+      if (missingDetails.length > 0) {
+        warningBox.classList.remove('hidden');
+        document.getElementById('incomplete-detail-text').textContent = `未完成题目将暂按 0 分计入当前预览：${missingDetails.join('；')}。建议补全后再查看完整评估。`;
+      } else {
+        warningBox.classList.add('hidden');
+      }
+
+      const safeName = state.profile.name.trim();
+      document.getElementById('report-greeting-name').textContent = safeName ? `${safeName} 的` : '';
+
+      const gadScore = state.gad.reduce((sum, v) => sum + (v || 0), 0);
+      const phqScore = state.phq.reduce((sum, v) => sum + (v || 0), 0);
+      const isiScore = state.isi.reduce((sum, v) => sum + (v || 0), 0);
+
+      const gadInfo = getGADLevel(gadScore);
+      const phqInfo = getPHQLevel(phqScore);
+      const isiInfo = getISILevel(isiScore);
+
+      const now = new Date();
+      const timeStr = now.toLocaleString('zh-CN', { hour12: false });
+      document.getElementById('report-timestamp').textContent = timeStr;
+
+      // 更新 GAD-7 UI
+      document.getElementById('gad-score-val').textContent = gadScore;
+      const gadBadge = document.getElementById('gad-level-badge');
+      gadBadge.textContent = gadInfo.label;
+      gadBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${gadInfo.color}`;
+      const gadBar = document.getElementById('gad-score-bar');
+      gadBar.style.width = `${Math.round((gadScore / 21) * 100)}%`;
+      gadBar.className = `h-full rounded-full transition-all duration-500 ${gadInfo.bar}`;
+      document.getElementById('gad-desc-text').textContent = gadInfo.desc;
+
+      // 更新 PHQ-9 UI
+      document.getElementById('phq-score-val').textContent = phqScore;
+      const phqBadge = document.getElementById('phq-level-badge');
+      phqBadge.textContent = phqInfo.label;
+      phqBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${phqInfo.color}`;
+      const phqBar = document.getElementById('phq-score-bar');
+      phqBar.style.width = `${Math.round((phqScore / 27) * 100)}%`;
+      phqBar.className = `h-full rounded-full transition-all duration-500 ${phqInfo.bar}`;
+      document.getElementById('phq-desc-text').textContent = phqInfo.desc;
+
+      // 更新 ISI UI
+      document.getElementById('isi-score-val').textContent = isiScore;
+      const isiBadge = document.getElementById('isi-level-badge');
+      isiBadge.textContent = isiInfo.label;
+      isiBadge.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${isiInfo.color}`;
+      const isiBar = document.getElementById('isi-score-bar');
+      isiBar.style.width = `${Math.round((isiScore / 28) * 100)}%`;
+      isiBar.className = `h-full rounded-full transition-all duration-500 ${isiInfo.bar}`;
+      document.getElementById('isi-desc-text').textContent = isiInfo.desc;
+
+      // 渲染本地个人生活习惯对照参考
+      const habitGrid = document.getElementById('local-habit-summary-grid');
+      habitGrid.innerHTML = HABIT_ITEMS.map(item => `
+        <div class="px-2.5 py-2 rounded-lg bg-cream border border-stone-200/70">
+          <div class="text-[11px] text-slate-400">${item.shortLabel}</div>
+          <div class="font-medium text-slate-700 mt-0.5 truncate" title="${state.profile.habits[item.key] || '未填'}">${state.profile.habits[item.key] || '未填'}</div>
+        </div>
+      `).join('');
+
+      const otherHabitNote = document.getElementById('local-other-habit-note');
+      if (state.profile.otherHabits && state.profile.otherHabits.trim()) {
+        otherHabitNote.textContent = `其他补充习惯：${state.profile.otherHabits.trim()}`;
+        otherHabitNote.classList.remove('hidden');
+      } else {
+        otherHabitNote.classList.add('hidden');
+      }
+
+      // PHQ-9 第9题安全关怀检测（index 8）
+      const q9Score = state.phq[8] || 0;
+      const safetyCard = document.getElementById('safety-support-card');
+      if (q9Score >= 1) {
+        safetyCard.classList.remove('hidden');
+      } else {
+        safetyCard.classList.add('hidden');
+      }
+
+      // 渲染多维可视化图表
+      const habitMetrics = computeHabitMetrics();
+      renderVisualizations(gadScore, phqScore, isiScore, habitMetrics);
+
+      // 组合模式与双向循环分析
+      const patterns = analyzeBidirectionalPattern(gadScore, phqScore, isiScore);
+      const patternBox = document.getElementById('pattern-analysis-box');
+      patternBox.innerHTML = patterns.html;
+
+      // 生成大学生画像、求助途径与可下载调整方案
+      const personaAndPlan = buildPersonaHelpAndActionPlan(gadScore, gadInfo, phqScore, phqInfo, isiScore, isiInfo, q9Score, habitMetrics);
+      renderPersonaAndHelpChannels(personaAndPlan);
+      renderActionPlanPreview(personaAndPlan);
+
+      // 保存上下文供下载
+      state.latestReportContext = {
+        timeStr,
+        gadScore,
+        gadInfo,
+        phqScore,
+        phqInfo,
+        isiScore,
+        isiInfo,
+        q9Score,
+        patterns,
+        personaAndPlan
+      };
+
+      // 生成去标识化 AI 提示词
+      const promptText = buildDeidentifiedPrompt(gadScore, gadInfo.label, phqScore, phqInfo.label, isiScore, isiInfo.label, patterns.summaryTags);
+      document.getElementById('ai-prompt-output').value = promptText;
+
+      if (showToastNotify) {
+        showToast('已生成三维可视化图谱、大学生画像支持及可下载调整方案');
+      }
+    }
+
+    // ------------------------------------------
+    // 5.1 渲染多维可视化图表（雷达图 + ISI 亚维度 + 临床筛查标尺）
+    // ------------------------------------------
+    function renderVisualizations(gadScore, phqScore, isiScore, habitMetrics) {
+      // 1. 六维雷达图计算（0~100）
+      const gadPct = Math.round((gadScore / 21) * 100);
+      const phqPct = Math.round((phqScore / 27) * 100);
+      const isiPct = Math.round((isiScore / 28) * 100);
+      // 日间精力损耗：结合 PHQ第4题(疲倦)、PHQ第7题(专注困难)、ISI第7题(日间干扰)
+      const dayFatigueRaw = (state.phq[3] || 0) + (state.phq[6] || 0) + (state.isi[6] || 0); // max 10
+      const dayFatiguePct = Math.round((dayFatigueRaw / 10) * 100);
+
+      const axes = [
+        { label: '焦虑张力', val: gadPct, rawText: `${gadScore}/21` },
+        { label: '情绪低落', val: phqPct, rawText: `${phqScore}/27` },
+        { label: '失眠困扰', val: isiPct, rawText: `${isiScore}/28` },
+        { label: '日间疲惫', val: dayFatiguePct, rawText: `${dayFatiguePct}%` },
+        { label: '节律偏移', val: habitMetrics.circadianLoad, rawText: `${habitMetrics.circadianLoad}%` },
+        { label: '唤醒负荷', val: habitMetrics.stimulantLoad, rawText: `${habitMetrics.stimulantLoad}%` }
+      ];
+
+      const size = 260;
+      const cx = size / 2;
+      const cy = size / 2;
+      const maxR = 82;
+      const levels = [0.25, 0.5, 0.75, 1.0];
+
+      const angleStep = (Math.PI * 2) / axes.length;
+      const startAngle = -Math.PI / 2;
+
+      const getPoint = (idx, ratio) => {
+        const angle = startAngle + idx * angleStep;
+        return {
+          x: cx + Math.cos(angle) * maxR * ratio,
+          y: cy + Math.sin(angle) * maxR * ratio
+        };
+      };
+
+      // 背景网格多边形
+      const gridPolygons = levels.map(lv => {
+        const pts = axes.map((_, idx) => {
+          const p = getPoint(idx, lv);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="${lv === 1 ? 'none' : '2,2'}" />`;
+      }).join('');
+
+      // 辐射轴线与顶点标签
+      const axisLinesAndLabels = axes.map((ax, idx) => {
+        const outer = getPoint(idx, 1);
+        const labelPt = getPoint(idx, 1.27);
+        let anchor = 'middle';
+        if (labelPt.x < cx - 12) anchor = 'end';
+        else if (labelPt.x > cx + 12) anchor = 'start';
+
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${outer.x.toFixed(1)}" y2="${outer.y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1" />
+          <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y - 2).toFixed(1)}" text-anchor="${anchor}" fill="#334155" font-size="11" font-weight="600">${ax.label}</text>
+          <text x="${labelPt.x.toFixed(1)}" y="${(labelPt.y + 11).toFixed(1)}" text-anchor="${anchor}" fill="#64748B" font-size="9.5">${ax.rawText}</text>
+        `;
+      }).join('');
+
+      // 数据多边形与数据点
+      const dataPoints = axes.map((ax, idx) => getPoint(idx, Math.max(0.06, ax.val / 100)));
+      const dataPolyStr = dataPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const dotsSvg = dataPoints.map(p => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="#2E6157" stroke="#FFFFFF" stroke-width="1.5" />
+      `).join('');
+
+      document.getElementById('radar-chart-container').innerHTML = `
+        <svg viewBox="0 0 ${size} ${size}" class="w-full max-w-[265px] h-auto overflow-visible">
+          ${gridPolygons}
+          ${axisLinesAndLabels}
+          <polygon points="${dataPolyStr}" fill="rgba(61, 122, 110, 0.22)" stroke="#2E6157" stroke-width="2" stroke-linejoin="round" />
+          ${dotsSvg}
+        </svg>
+      `;
+
+      // 找出最高负荷维度
+      const sortedAxes = [...axes].sort((a, b) => b.val - a.val);
+      const topAxis = sortedAxes[0];
+      document.getElementById('radar-legend-note').innerHTML = `
+        <span>当前主导负荷维度：<strong class="text-sage-800">${topAxis.label}（${topAxis.val}%）</strong></span>
+        <span class="text-slate-400">同心圈刻度：25% / 50% / 75% / 100%</span>
+      `;
+
+      // 2. ISI 亚维度柱状图
+      const isiSubItems = [
+        { name: '入睡困难 (Q1)', score: state.isi[0] || 0, color: '#3D7A6E' },
+        { name: '维持易醒 (Q2)', score: state.isi[1] || 0, color: '#4A7396' },
+        { name: '过早醒来 (Q3)', score: state.isi[2] || 0, color: '#64748B' },
+        { name: '睡眠担忧 (Q6)', score: state.isi[5] || 0, color: '#B8741E' },
+        { name: '日间干扰 (Q7)', score: state.isi[6] || 0, color: '#C24646' }
+      ];
+
+      document.getElementById('isi-subchart-container').innerHTML = isiSubItems.map(item => {
+        const pct = (item.score / 4) * 100;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="text-slate-700 font-medium">${item.name}</span>
+              <span class="font-semibold text-slate-800">${item.score} <span class="text-slate-400 font-normal">/ 4 分</span></span>
+            </div>
+            <div class="w-full h-2 bg-stone-200/80 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. 临床筛查划界区间定位标尺
+      const bands = [
+        {
+          title: 'GAD-7 焦虑筛查带',
+          score: gadScore,
+          max: 21,
+          segments: [
+            { label: '0-4 正常', w: (5 / 22) * 100, bg: 'bg-sage-200' },
+            { label: '5-9 轻度', w: (5 / 22) * 100, bg: 'bg-mist-200' },
+            { label: '10-14 中度', w: (5 / 22) * 100, bg: 'bg-amberwarm-200' },
+            { label: '15-21 重度', w: (7 / 22) * 100, bg: 'bg-rosegentle-200' }
+          ]
+        },
+        {
+          title: 'PHQ-9 抑郁筛查带',
+          score: phqScore,
+          max: 27,
+          segments: [
+            { label: '0-4 正常', w: (5 / 28) * 100, bg: 'bg-sage-200' },
+            { label: '5-9 轻度', w: (5 / 28) * 100, bg: 'bg-mist-200' },
+            { label: '10-14 中度', w: (5 / 28) * 100, bg: 'bg-amberwarm-200' },
+            { label: '15-27 中重度', w: (13 / 28) * 100, bg: 'bg-rosegentle-200' }
+          ]
+        },
+        {
+          title: 'ISI 失眠筛查带',
+          score: isiScore,
+          max: 28,
+          segments: [
+            { label: '0-7 正常', w: (8 / 29) * 100, bg: 'bg-sage-200' },
+            { label: '8-14 轻度', w: (7 / 29) * 100, bg: 'bg-mist-200' },
+            { label: '15-21 中度', w: (7 / 29) * 100, bg: 'bg-amberwarm-200' },
+            { label: '22-28 重度', w: (7 / 29) * 100, bg: 'bg-rosegentle-200' }
+          ]
+        }
+      ];
+
+      document.getElementById('severity-band-container').innerHTML = bands.map(b => {
+        const markerPct = Math.min(97, Math.max(3, (b.score / b.max) * 100));
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-semibold text-slate-700">${b.title}</span>
+              <span class="font-bold text-slate-800">${b.score} 分</span>
+            </div>
+            <div class="relative pt-2.5">
+              <div style="left: ${markerPct}%" class="absolute top-0 -translate-x-1/2 flex flex-col items-center">
+                <span class="w-2.5 h-2.5 rotate-45 bg-slate-800 border border-white shadow-sm"></span>
+              </div>
+              <div class="w-full h-3 rounded-full overflow-hidden flex gap-0.5">
+                ${b.segments.map(seg => `
+                  <div style="width: ${seg.w}%" class="${seg.bg} h-full flex items-center justify-center text-[9px] font-medium text-slate-700 truncate px-0.5" title="${seg.label}">
+                    ${seg.label.split(' ')[1]}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ------------------------------------------
+    // 5.2 构建大学生画像、分层求助途径与个性化可下载方案
+    // ------------------------------------------
+    function buildPersonaHelpAndActionPlan(gadScore, gadInfo, phqScore, phqInfo, isiScore, isiInfo, q9Score, habitMetrics) {
+      const ageNum = Number(state.profile.age) || 20;
+      let lifeStage = '本科学习期青年（约 18~22 岁）';
+      let stageContext = '面临专业课程考核、绩点竞争、宿舍集体作息协调及未来发展方向探索的多重适应任务。';
+      if (ageNum < 18) {
+        lifeStage = '大学新生 / 预科适应期（< 18 岁）';
+        stageContext = '正处于脱离家庭独立生活、重建学习自主权与适应宿舍人际边界的过渡阶段。';
+      } else if (ageNum >= 22 && ageNum <= 25) {
+        lifeStage = '毕业过渡 / 研究生科研期（22~25 岁）';
+        stageContext = '常伴随考研考公、求职面试、毕业论文或课题组科研进度的持续性压力负荷。';
+      } else if (ageNum > 25) {
+        lifeStage = '硕博深造 / 青年学者期（> 25 岁）';
+        stageContext = '科研产出不确定性、同辈比较与自我期待往往带来隐性的慢性格局紧绷。';
+      }
+
+      // 识别行为画像标签
+      const behaviorTags = [];
+      if (habitMetrics.lateIdx >= 2) behaviorTags.push('晚睡相位延迟型');
+      if (habitMetrics.screenIdx >= 2 || habitMetrics.shortVideoIdx >= 2) behaviorTags.push('睡前信息流高刺激型');
+      if (habitMetrics.caffeineIdx >= 2) behaviorTags.push('日间咖啡因代偿型');
+      if (habitMetrics.exerciseIdx === 0) behaviorTags.push('久坐低活动量型');
+      if (habitMetrics.gamingIdx >= 2) behaviorTags.push('夜间娱乐补偿型');
+      if (behaviorTags.length === 0) behaviorTags.push('作息基础较自律型');
+
+      // 综合风险层级判定（0=稳态绿区, 1=轻度预警蓝区, 2=中度干预黄区, 3=重点支持红区）
+      let overallTier = 0;
+      if (q9Score >= 1 || gadScore >= 15 || phqScore >= 15 || isiScore >= 22) {
+        overallTier = 3;
+      } else if (gadScore >= 10 || phqScore >= 10 || isiScore >= 15) {
+        overallTier = 2;
+      } else if (gadScore >= 5 || phqScore >= 5 || isiScore >= 8) {
+        overallTier = 1;
+      }
+
+      const tierMeta = [
+        { badge: 'Ⅰ级 · 稳态预防与潜能维护画像', summary: '当前身心指标处于健康稳态区间，适合通过日常微习惯巩固抗压韧性。' },
+        { badge: 'Ⅱ级 · 轻度压力与节律波动画像', summary: '存在轻度情绪紧绷或睡眠节律偏移，属于高校学生最常见的可逆性状态，自助调整效果显著。' },
+        { badge: 'Ⅲ级 · 中度身心负荷建议专业介入画像', summary: '焦虑、情绪低落或失眠已对白天学习专注与精力构成实质影响，建议结合校内心理咨询进行系统梳理。' },
+        { badge: 'Ⅳ级 · 高负荷优先专业评估支持画像', summary: '当前承受着较高的情绪或睡眠困扰，请不要独自硬扛，优先启用学校心理中心与医院专科支持网络。' }
+      ][overallTier];
+
+      // 构建阶梯式求助途径（针对大学生群体高度适配）
+      const channels = [];
+
+      if (overallTier >= 2) {
+        channels.push({
+          priority: '首选推荐 · 校内免费专业支持',
+          badgeColor: overallTier === 3 ? 'bg-rosegentle-100 text-rosegentle-700' : 'bg-amberwarm-100 text-amberwarm-700',
+          title: '所在高校心理健康教育与咨询中心',
+          target: '适合解决学业焦虑、情绪低落、宿舍人际与持续失眠困扰',
+          action: '通过学校心理中心微信公众号、学生服务大厅或院系心理辅导站预约 50 分钟一对一免费个体咨询（严格遵循保密原则，不计入档案）。'
+        });
+      }
+
+      if (overallTier === 3 || isiScore >= 15 || phqScore >= 15) {
+        channels.push({
+          priority: overallTier === 3 ? '强烈建议 · 临床医学评估' : '进阶医疗评估渠道',
+          badgeColor: 'bg-rosegentle-100 text-rosegentle-700',
+          title: '三甲医院精神心理科 / 睡眠医学中心门诊',
+          target: '适合持续两周以上明显早醒、躯体化紧绷或情绪低落难以自行缓解者',
+          action: '可通过正规医院挂号平台预约“睡眠医学门诊”或“临床心理科”（可用大学生医保按规定报销部分检查与诊疗费用），科学评估生理节律与情绪状态。'
+        });
+      }
+
+      channels.push({
+        priority: overallTier <= 1 ? '推荐渠道 · 校园低门槛支持' : '全天候即时倾诉备份',
+        badgeColor: 'bg-sage-100 text-sage-800',
+        title: '24 小时公益心理援助热线 & 教育部心理平台',
+        target: '适合深夜睡不着、突发情绪崩溃或暂时不想面对面倾诉的时刻',
+        action: '拨打全国统一心理援助热线 12356，或使用“教育部华中师范大学心理援助热线平台”（微信搜索小程序即可免费语音/文字倾诉）。'
+      });
+
+      channels.push({
+        priority: '校园日常支持网络',
+        badgeColor: 'bg-mist-100 text-mist-600',
+        title: '学院心理辅导员 / 导师沟通 & 同伴互助团体',
+        target: '适合因失眠或情绪状态影响考试、实验进度或需要学业节奏缓冲的学生',
+        action: '若近期状态严重影响课堂出勤或ddl，可主动向信任的辅导员或导师客观沟通现状；也可关注校心理中心开设的“正念减压/睡眠改善工作坊”。'
+      });
+
+      if (overallTier <= 1) {
+        channels.push({
+          priority: '自主科普与数字化工具',
+          badgeColor: 'bg-stone-200/80 text-slate-700',
+          title: '认知行为失眠疗法（CBT-I）与正念呼吸自助练习',
+          target: '适合轻度入睡延迟、考前紧张或希望优化日常精力分配的同学',
+          action: '利用睡前 10 分钟进行“4-7-8 呼吸法”或身体扫描练习（Body Scan），将抽象的学业担忧转化为纸面可执行的明日 3 项微任务。'
+        });
+      }
+
+      // 构建针对大学生真实场景与个人习惯的个性化调整方案
+      const personalizedModules = [];
+
+      // 模块 A：核心锚点（无论何种情况均适用，针对宿舍环境定制）
+      personalizedModules.push({
+        category: '核心节律锚点（宿舍可落地）',
+        tag: '优先级 ★★★★★',
+        title: '固定“早晨起床锚点”而非死磕“几点睡着”',
+        why: '大学生常因周末报复性补觉（睡到中午）导致周日晚间生物钟后移，引发“周一失眠循环”。',
+        steps: [
+          '设定一个固定的起床时间（例如 07:30 或 08:00），即使周末赖床也不超过平日起床时间 60 分钟。',
+          '醒后 15 分钟内拉开窗帘或走到阳台/去往教学楼途中接触自然日光 10 分钟，抑制褪黑素分泌并校准昼夜节律。',
+          '午休控制在 20~30 分钟以内（14:00 前结束），避免深睡后醒来头昏并透支晚间睡眠驱动力。'
+        ]
+      });
+
+      // 模块 B：针对熬夜与睡前屏幕
+      if (habitMetrics.lateIdx >= 1 || habitMetrics.screenIdx >= 1 || habitMetrics.shortVideoIdx >= 2) {
+        personalizedModules.push({
+          category: '睡前降唤起与屏幕管理',
+          tag: '针对您的用屏/熬夜习惯定制',
+          title: '建立宿舍床铺“刺激控制”与 30 分钟断屏缓冲带',
+          why: '在床上刷短视频或打游戏会让大脑将“床”与“多巴胺兴奋/信息焦虑”绑定，导致关灯后大脑仍高速运转。',
+          steps: [
+            '划定物理边界：尽量不在床上处理学习任务或刷高刺激短视频；把床保留给睡眠与纯休息。',
+            '睡前 30 分钟开启手机“睡眠模式/灰度屏幕”，改用听轻音乐、播客或纸质阅读替代刷信息流。',
+            '若宿舍熄灯后躺下超过 25 分钟仍清醒烦躁，不要盯着时间看，可起身在微光下做静坐呼吸，有困意再回床。'
+          ]
+        });
+      }
+
+      // 模块 C：针对咖啡因/烟酒
+      if (habitMetrics.caffeineIdx >= 2 || habitMetrics.smokingIdx >= 2 || habitMetrics.drinkingIdx >= 2) {
+        personalizedModules.push({
+          category: '生理唤醒物质节律管理',
+          tag: '针对您的饮品/习惯定制',
+          title: '咖啡因“14:00 截止线”与夜间放松替代',
+          why: '咖啡因半衰期约 5~7 小时，下午喝的奶茶或美式到凌晨仍会占据腺苷受体，压缩深睡眠比例；尼古丁与酒精同样会片段化夜间睡眠。',
+          steps: [
+            '将每日咖啡、浓茶或含茶多酚奶茶集中在 14:00 之前饮用，下午 2 点后改喝温水、大麦茶或无咖啡因花果茶。',
+            '避免用熬夜饮酒或夜间吸烟缓解学习压力，改用温水泡脚或肩颈拉伸释放躯体紧张。'
+          ]
+        });
+      }
+
+      // 模块 D：针对运动与日间疲惫/情绪低落
+      if (habitMetrics.exerciseIdx <= 1 || phqScore >= 5) {
+        personalizedModules.push({
+          category: '情绪激活与睡眠驱动力提升',
+          tag: '针对日间精力与情绪活力定制',
+          title: '校园“微运动处方”与行为激活微步法',
+          why: '适度有氧活动既能增加腺苷积累提升夜间深睡质量，又能促进内啡肽与脑源性神经营养因子（BDNF）分泌，改善情绪低落。',
+          steps: [
+            '每周安排 3~4 次、每次 25~30 分钟的中等强度活动（如晚饭后校园快走、慢跑、羽毛球或八段锦），注意在睡前 2 小时前结束剧烈运动。',
+            '情绪低落提不起劲时，采用“5 分钟启动法”：只要求自己坐到书桌前翻开资料 5 分钟，降低行动心理阻力。'
+          ]
+        });
+      }
+
+      // 模块 E：针对高焦虑/睡前思虑过多
+      if (gadScore >= 5 || (state.isi[0] || 0) >= 2 || (state.isi[5] || 0) >= 2) {
+        personalizedModules.push({
+          category: '考前与ddl认知卸载技术',
+          tag: '针对思虑紧绷与入睡慢定制',
+          title: '睡前“担忧停车场”与 4-7-8 副交感呼吸法',
+          why: '把未完成的复习计划和明天的ddl带进被窝，会持续激活交感神经；把担忧外化到纸上能显著降低大脑认知负荷。',
+          steps: [
+            '睡前 1 小时在草稿纸上写下“明日最优先的 3 件小事”以及“今晚暂时放下的担忧”，写完合上本子告诉自己“明早再处理”。',
+            '躺下后进行 4 轮生理叹息或 4-7-8 呼吸（鼻吸 4 秒 → 屏息 7 秒 → 缩唇慢呼 8 秒），通过延长呼气激活迷走神经减速心率。'
+          ]
+        });
+      }
+
+      // 14天阶段实施节奏表
+      const fourteenDayPlan = [
+        {
+          phase: '第 1 ~ 3 天 · 觉察与锚点建立期',
+          goal: '不强求立刻早睡，先把“早晨起床时间”和“午后停咖啡因”固定下来。',
+          dailyTasks: '① 固定早起闹钟 + 晨间见光 10 分钟；② 14:00 后不摄入咖啡/浓茶/奶茶；③ 睡前把明日待办写在纸上再上床。'
+        },
+        {
+          phase: '第 4 ~ 7 天 · 睡前降唤起与环境优化期',
+          goal: '减少床上刷屏幕时间，重构宿舍床铺与睡眠的条件反射。',
+          dailyTasks: '① 睡前 30 分钟开启手机灰度/免打扰，用音频或纸质书替代短视频；② 关灯后练习 4 轮 4-7-8 呼吸法；③ 下午安排 25 分钟校园快走或拉伸。'
+        },
+        {
+          phase: '第 8 ~ 14 天 · 节律巩固与压力缓冲期',
+          goal: '稳定周末与工作日的作息差，形成可持续的大学学期自我照护节奏。',
+          dailyTasks: '① 周末补觉不超过平时起床时间 1 小时；② 遇到考试周或ddl高峰时坚持“微运动 + 纸面拆解任务”；③ 第 14 天可重新自测对比三项量表变化，必要时预约校内心理咨询。'
+        }
+      ];
+
+      return {
+        ageNum,
+        lifeStage,
+        stageContext,
+        behaviorTags,
+        overallTier,
+        tierMeta,
+        channels,
+        personalizedModules,
+        fourteenDayPlan
+      };
+    }
+
+    function renderPersonaAndHelpChannels(planData) {
+      document.getElementById('persona-stage-badge').textContent = planData.tierMeta.badge;
+
+      document.getElementById('user-persona-box').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-sage-600 text-white">用户画像识别</span>
+              <span class="text-sm font-bold text-slate-800">${planData.lifeStage}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${planData.stageContext}</p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-xs text-slate-500 font-medium">行为节律特征标签：</span>
+              ${planData.behaviorTags.map(tag => `
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-sage-800 border border-sage-200 shadow-2xs">${tag}</span>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-sage-200/70 text-xs text-slate-700">
+          <strong>当前评估分流结论：</strong>${planData.tierMeta.summary}
+        </div>
+      `;
+
+    }
+
+    function renderActionPlanPreview(planData) {
+      const modulesHtml = planData.personalizedModules.map((mod, idx) => `
+        <div class="rounded-2xl p-4 sm:p-5 bg-cream/70 border border-stone-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-bold text-sage-700">${idx + 1}. ${mod.category}</span>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-800">${mod.tag}</span>
+          </div>
+          <h4 class="text-sm sm:text-base font-bold text-slate-800">${mod.title}</h4>
+          <p class="text-xs text-slate-500 mt-1 mb-3">科学机制：${mod.why}</p>
+          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+            ${mod.steps.map(st => `
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage-600 mt-1.5 shrink-0"></span>
+                <span>${st}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const scheduleHtml = `
+        <div class="rounded-2xl p-4 sm:p-5 bg-sage-50/60 border border-sage-200/80">
+          <h4 class="text-sm font-bold text-sage-800 mb-3 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            14 天渐进式执行路线图（低阻力打卡）
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${planData.fourteenDayPlan.map(p => `
+              <div class="bg-white rounded-xl p-3.5 border border-sage-200/70 space-y-1.5">
+                <div class="text-xs font-bold text-sage-700">${p.phase}</div>
+                <div class="text-[11px] font-medium text-slate-700">目标：${p.goal}</div>
+                <p class="text-[11px] text-slate-600 leading-relaxed pt-1 border-t border-stone-100">${p.dailyTasks}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('action-plan-preview').innerHTML = modulesHtml + scheduleHtml;
+    }
+
+    // ------------------------------------------
+    // 5.3 下载个性化调整方案（支持 .md / .txt / .html 三种格式）
+    // ------------------------------------------
+    function downloadActionPlan(format) {
+      if (!state.latestReportContext) {
+        calculateAndRenderReport(false);
+      }
+      const ctx = state.latestReportContext;
+      const plan = ctx.personaAndPlan;
+      const dateStamp = new Date().toISOString().slice(0, 10);
+
+      let content = '';
+      let mimeType = 'text/plain;charset=utf-8';
+      let filename = `大学生情绪与睡眠调整方案_${dateStamp}.${format}`;
+
+      if (format === 'md') {
+        content = [
+          `# 大学生情绪与睡眠节律个性化调整方案（14天行动指南）`,
+          ``,
+          `> **生成时间**：${ctx.timeStr}  `,
+          `> **隐私声明**：本方案在浏览器本地内存即时生成，已自动剥离姓名与个人身份信息，仅供自我觉察与健康管理参考，不替代临床诊断。`,
+          ``,
+          `## 一、三维状态筛查概览`,
+          `- **焦虑水平（GAD-7）**：${ctx.gadScore} / 21 分 —— **${ctx.gadInfo.label}**`,
+          `- **抑郁情绪（PHQ-9）**：${ctx.phqScore} / 27 分 —— **${ctx.phqInfo.label}**`,
+          `- **失眠程度（ISI）**：${ctx.isiScore} / 28 分 —— **${ctx.isiInfo.label}**`,
+          ``,
+          `## 二、大学生用户画像与评估分流`,
+          `- **发展阶段**：${plan.lifeStage}`,
+          `- **行为节律标签**：${plan.behaviorTags.join('、')}`,
+          `- **综合分流定位**：${plan.tierMeta.badge}（${plan.tierMeta.summary}）`,
+          ``,
+          `## 三、针对性核心调整模块（适配宿舍与课业场景）`,
+          ...plan.personalizedModules.flatMap((m, i) => [
+            `### ${i + 1}. ${m.title}（${m.category}）`,
+            `- **定制依据**：${m.tag}`,
+            `- **科学原理**：${m.why}`,
+            ...m.steps.map(s => `- [ ] ${s}`),
+            ``
+          ]),
+          `## 四、14 天渐进式执行路线图`,
+          ...plan.fourteenDayPlan.flatMap(p => [
+            `### ${p.phase}`,
+            `- **阶段目标**：${p.goal}`,
+            `- **每日微行动**：${p.dailyTasks}`,
+            ``
+          ]),
+          `---`,
+          `*安全提示：若持续感到情绪低落、严重失眠或出现自我伤害念头，请立即联系所在高校心理健康教育与咨询中心，或拨打 24 小时全国心理援助热线 **12356**。*`
+        ].join('\n');
+        mimeType = 'text/markdown;charset=utf-8';
+      } else if (format === 'txt') {
+        content = [
+          `====================================================================`,
+          `       大学生情绪与睡眠节律个性化调整方案（14天行动指南）`,
+          `====================================================================`,
+          `生成时间：${ctx.timeStr}`,
+          `隐私说明：本地内存生成，已自动剥离姓名与个人身份信息（非临床诊断）。`,
+          ``,
+          `【一、三维状态筛查概览】`,
+          `1. 焦虑水平（GAD-7）：${ctx.gadScore} / 21 分（${ctx.gadInfo.label}）`,
+          `2. 抑郁情绪（PHQ-9）：${ctx.phqScore} / 27 分（${ctx.phqInfo.label}）`,
+          `3. 失眠程度（ISI）：${ctx.isiScore} / 28 分（${ctx.isiInfo.label}）`,
+          ``,
+          `【二、用户画像与评估定位】`,
+          `• 发展阶段：${plan.lifeStage}`,
+          `• 节律标签：${plan.behaviorTags.join('、')}`,
+          `• 综合定位：${plan.tierMeta.badge}`,
+          `  ${plan.tierMeta.summary}`,
+          ``,
+          `【三、针对性核心调整模块】`,
+          ...plan.personalizedModules.flatMap((m, i) => [
+            `${i + 1}. ${m.title} [${m.tag}]`,
+            `   原理：${m.why}`,
+            ...m.steps.map(s => `   □ ${s}`),
+            ``
+          ]),
+          `【四、14 天渐进式执行路线图】`,
+          ...plan.fourteenDayPlan.flatMap(p => [
+            `★ ${p.phase}`,
+            `  目标：${p.goal}`,
+            `  行动：${p.dailyTasks}`,
+            ``
+          ]),
+          `--------------------------------------------------------------------`,
+          `安全提示：如遇严重情绪危机或失眠困扰，请联系高校心理咨询中心或拨打 12356。`
+        ].join('\n');
+      } else if (format === 'html') {
+        mimeType = 'text/html;charset=utf-8';
+        content = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>大学生情绪与睡眠调整方案_${dateStamp}</title>
+  <style>
+    body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #FAF9F6; color: #1E293B; line-height: 1.65; margin: 0; padding: 24px; }
+    .container { max-width: 820px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 32px 36px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); border: 1px solid #E5E2DC; }
+    .header { border-bottom: 2px solid #2E6157; padding-bottom: 16px; margin-bottom: 24px; }
+    .header h1 { margin: 0 0 6px 0; font-size: 22px; color: #1B3A34; }
+    .meta { font-size: 12px; color: #64748B; }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .score-card { background: #F2F7F5; border: 1px solid #C2D9D1; border-radius: 12px; padding: 14px; }
+    .score-card .title { font-size: 12px; color: #2E6157; font-weight: bold; }
+    .score-card .val { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .score-card .lvl { font-size: 12px; color: #334155; }
+    h2 { font-size: 16px; color: #2E6157; border-left: 4px solid #3D7A6E; padding-left: 10px; margin-top: 26px; }
+    .box { background: #FAF9F6; border: 1px solid #E5E2DC; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; }
+    .box h3 { margin: 0 0 6px 0; font-size: 15px; color: #0F172A; }
+    .tag { display: inline-block; font-size: 11px; background: #E0ECE8; color: #1B3A34; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+    ul { margin: 8px 0 0 0; padding-left: 20px; font-size: 13px; }
+    li { margin-bottom: 5px; }
+    .footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #E2E8F0; font-size: 12px; color: #64748B; }
+    @media print { body { background: #FFF; padding: 0; } .container { box-shadow: none; border: none; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>大学生情绪与睡眠节律个性化调整方案（14天行动指南）</h1>
+      <div class="meta">生成时间：${ctx.timeStr} ｜ 去标识化本地报告（已剥离姓名与个人身份信息，仅供自我管理参考）</div>
+    </div>
+
+    <div class="scores">
+      <div class="score-card"><div class="title">焦虑水平 (GAD-7)</div><div class="val">${ctx.gadScore} / 21</div><div class="lvl">${ctx.gadInfo.label}</div></div>
+      <div class="score-card"><div class="title">抑郁情绪 (PHQ-9)</div><div class="val">${ctx.phqScore} / 27</div><div class="lvl">${ctx.phqInfo.label}</div></div>
+      <div class="score-card"><div class="title">失眠程度 (ISI)</div><div class="val">${ctx.isiScore} / 28</div><div class="lvl">${ctx.isiInfo.label}</div></div>
+    </div>
+
+    <h2>一、大学生画像与评估定位</h2>
+    <div class="box">
+      <div class="tag">${plan.tierMeta.badge}</div>
+      <div><strong>发展阶段：</strong>${plan.lifeStage}</div>
+      <div><strong>行为节律标签：</strong>${plan.behaviorTags.join('、')}</div>
+      <div style="margin-top:6px;font-size:13px;color:#475569;">${plan.tierMeta.summary}</div>
+    </div>
+
+    <h2>二、针对性核心调整方案</h2>
+    ${plan.personalizedModules.map((m, i) => `
+      <div class="box">
+        <div class="tag">${m.tag}</div>
+        <h3>${i + 1}. ${m.title}</h3>
+        <div style="font-size:12px;color:#64748B;">机制说明：${m.why}</div>
+        <ul>${m.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+      </div>
+    `).join('')}
+
+    <h2>三、14 天渐进式执行路线图</h2>
+    ${plan.fourteenDayPlan.map(p => `
+      <div class="box">
+        <h3>${p.phase}</h3>
+        <div style="font-size:13px;"><strong>目标：</strong>${p.goal}</div>
+        <div style="font-size:13px;margin-top:4px;"><strong>行动清单：</strong>${p.dailyTasks}</div>
+      </div>
+    `).join('')}
+
+    <div class="footer">
+      安全与伦理声明：本方案仅用于高校心理健康教学与自我管理参考，不替代临床诊断。如持续感到情绪低落、严重失眠或有自我伤害念头，请联系所在高校心理咨询中心或拨打 24 小时全国心理援助热线 <strong>12356</strong>。
+    </div>
+  </div>
+</body>
+</html>`;
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(`已生成并下载个性化调整方案（${filename}）`);
+    }
+
+    function analyzeBidirectionalPattern(gad, phq, isi) {
+      const onsetDiff = state.isi[0] || 0;
+      const maintDiff = state.isi[1] || 0;
+      const earlyWake = state.isi[2] || 0;
+      const sleepWorry = state.isi[5] || 0;
+      const dayImpact = state.isi[6] || 0;
+
+      const insights = [];
+      const summaryTags = [];
+
+      if (gad >= 5 && (onsetDiff >= 2 || sleepWorry >= 2)) {
+        insights.push(`<strong>【高唤醒与入睡延迟模式】</strong>：您的焦虑分值提示近期存在较明显的思虑紧绷，同时伴有入睡困难或对“睡不着”的担忧。心理学中这被称为<strong>“睡眠努力悖论”</strong>——越在床上焦虑地逼自己快睡，交感神经越兴奋，反而推迟入睡。`);
+        summaryTags.push('高唤醒伴入睡困难');
+      }
+
+      if (phq >= 5 && (earlyWake >= 2 || maintDiff >= 2 || dayImpact >= 2)) {
+        insights.push(`<strong>【情绪耗竭与睡眠连续性下降模式】</strong>：情绪低落、兴趣减退常与睡眠浅、早醒及白天精力不足相互交织。白天因疲惫减少户外光照与活动，又会进一步削弱晚间的睡眠驱动力（睡眠稳态）。`);
+        summaryTags.push('情绪低落伴早醒或日间疲惫');
+      }
+
+      if (isi >= 8 && gad < 5 && phq < 5) {
+        insights.push(`<strong>【单纯节律失调预警模式】</strong>：目前您的焦虑与抑郁情绪尚在平稳区间，但睡眠质量已出现明显波动（如熬夜、补觉导致的昼夜节律延迟）。睡眠不足会削弱前额叶对情绪的缓冲能力，及时微调起床时间可预防情绪滑坡。`);
+        summaryTags.push('节律波动主导且情绪尚稳');
+      }
+
+      if (gad <= 4 && phq <= 4 && isi <= 7) {
+        insights.push(`<strong>【稳态平衡模式】</strong>：您当前的情绪调节与睡眠节律处于良性循环中。建议继续保持规律的觉醒时间与适度日间活动，作为应对期末周或突发压力的“心理缓冲垫”。`);
+        summaryTags.push('情绪与睡眠整体平稳');
+      }
+
+      if (insights.length === 0) {
+        insights.push(`<strong>【情绪-睡眠交互观察】</strong>：您的评估显示情绪波动与睡眠体验存在轻至中度交织。改善这一循环通常无需一次性解决所有烦恼，从“固定早晨起床时间”或“睡前 40 分钟远离电子屏幕与待办焦虑”切入，往往能带动情绪回稳。`);
+        summaryTags.push('轻中度情绪与睡眠交织');
+      }
+
+      const sleepFeatures = [];
+      if (onsetDiff >= 2) sleepFeatures.push('入睡较慢');
+      if (maintDiff >= 2) sleepFeatures.push('夜间易醒');
+      if (earlyWake >= 2) sleepFeatures.push('早醒');
+      if (dayImpact >= 2) sleepFeatures.push('日间疲惫感明显');
+      if (sleepFeatures.length > 0) {
+        insights.push(`<p class="text-xs text-slate-600 pt-1 border-t border-sage-200/60">当前睡眠量表中较突出的具体表现：<strong>${sleepFeatures.join('、')}</strong>。</p>`);
+      }
+
+      return {
+        html: insights.map(item => `<p>${item}</p>`).join(''),
+        summaryTags: summaryTags.concat(sleepFeatures)
+      };
+    }
+
+    // 严格去标识化 AI 提示词（绝不包含姓名、年龄及生活习惯）
+    function buildDeidentifiedPrompt(gadScore, gadLabel, phqScore, phqLabel, isiScore, isiLabel, tags) {
+      const featureLine = tags.length > 0 ? tags.join('、') : '无明显单项突出困扰';
+      return `你好，我正在参与大学心理健康与睡眠节律课程的自我觉察练习。以下是我刚刚完成的去标识化标准自评量表结果（已剥离个人身份及生活习惯细节，仅作自我管理参考，非临床诊断）：
+
+1. 焦虑自评（GAD-7）：${gadScore}/21 分（${gadLabel}）
+2. 抑郁自评（PHQ-9）：${phqScore}/27 分（${phqLabel}）
+3. 失眠严重程度（ISI）：${isiScore}/28 分（${isiLabel}）
+4. 主要特征标签：${featureLine}
+
+请你以“科学、温和且尊重大学生真实生活节奏（如宿舍作息、课业与考试压力）”的睡眠与情绪健康教练视角，帮我完成以下三件事：
+① 用通俗语言解释我当前分值结构下“情绪与睡眠之间可能的双向影响机制”；
+② 给我设计一套低阻力、可落地的【7天作息与晚间降唤起微调整清单】（每天只需 1~2 个具体微动作，避免空泛说教）；
+③ 提醒我在自我调节时需要注意的边界，以及什么情况下应该主动寻求学校心理咨询中心或专业医生的支持。`;
+    }
+
+    // ==========================================
+    // 6. 课堂辅助功能：填充示例、重置、跳转、复制与导出
+    // ==========================================
+    function fillDemoData() {
+      const nameInput = document.getElementById('input-name');
+      nameInput.value = '林同学（演示示例）';
+      handleProfileTextInput('name', nameInput.value);
+
+      selectGender('女');
+
+      const ageInput = document.getElementById('input-age');
+      ageInput.value = '20';
+      handleProfileAgeInput('20');
+
+      const demoHabits = {
+        exercise: '每周 1~2 次',
+        shortVideo: '2 ~ 4 小时',
+        gaming: '< 1 小时',
+        smoking: '从不吸烟',
+        drinking: '从不饮酒',
+        caffeine: '每天 ≥ 2 杯或午后仍喝',
+        stayUpLate: '每周 3~4 天',
+        bedtimeScreen: '每天睡前刷屏幕 > 45 分钟'
+      };
+      Object.entries(demoHabits).forEach(([k, v]) => selectHabitOption(k, v));
+
+      const otherInput = document.getElementById('input-other-habits');
+      otherInput.value = '期末复习周午休约 40 分钟，晚间常在床上回顾次日待办事项。';
+      handleProfileTextInput('otherHabits', otherInput.value);
+
+      const consentCheckbox = document.getElementById('checkbox-consent');
+      consentCheckbox.checked = true;
+      handleConsentChange(true);
+
+      const demoGad = [2, 2, 1, 2, 1, 1, 1]; // 10分 中度焦虑
+      const demoPhq = [1, 1, 2, 2, 0, 1, 1, 0, 0]; // 8分 轻度抑郁情绪
+      const demoIsi = [3, 1, 1, 3, 1, 3, 2]; // 14分 阈下/轻度失眠
+
+      demoGad.forEach((s, i) => selectOption('gad', i, s));
+      demoPhq.forEach((s, i) => selectOption('phq', i, s));
+      demoIsi.forEach((s, i) => selectOption('isi', i, s));
+
+      showToast('已填充前置示例与量表演示数据（可继续作答或直接查看报告）');
+    }
+
+    function requestReset() {
+      if (!state.resetPending) {
+        state.resetPending = true;
+        showToast('再次点击“清空重置”确认清除全部内存数据');
+        clearTimeout(state.resetTimer);
+        state.resetTimer = setTimeout(() => {
+          state.resetPending = false;
+        }, 3500);
+        return;
+      }
+
+      clearTimeout(state.resetTimer);
+      state.resetPending = false;
+
+      state.profile.name = '';
+      state.profile.gender = null;
+      state.profile.age = '';
+      Object.keys(state.profile.habits).forEach(k => {
+        state.profile.habits[k] = null;
+      });
+      state.profile.otherHabits = '';
+      state.profile.consentAgreed = false;
+      state.latestReportContext = null;
+
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-age').value = '';
+      document.getElementById('input-other-habits').value = '';
+      document.getElementById('checkbox-consent').checked = false;
+
+      ['field-name-wrap', 'field-gender-wrap', 'field-age-wrap', 'consent-box-wrap'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('ring-2', 'ring-amberwarm-500');
+      });
+
+      document.querySelectorAll('button[data-gender]').forEach(btn => {
+        btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+        btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+      });
+
+      document.querySelectorAll('.habit-btn').forEach(btn => {
+        btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+        btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+        const dot = btn.querySelector('.check-dot');
+        if (dot) {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      HABIT_ITEMS.forEach(item => {
+        const block = document.getElementById(`habit-block-${item.key}`);
+        if (block) block.classList.remove('ring-2', 'ring-amberwarm-500');
+        const badge = document.getElementById(`habit-status-${item.key}`);
+        if (badge) {
+          badge.textContent = '未选';
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0';
+        }
+      });
+
+      state.gad.fill(null);
+      state.phq.fill(null);
+      state.isi.fill(null);
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.add('border-stone-200', 'bg-white', 'text-slate-700');
+        btn.classList.remove('border-sage-600', 'bg-sage-600', 'text-white', 'shadow-sm');
+        const dot = btn.querySelector('.check-dot');
+        if (dot) {
+          dot.classList.add('bg-transparent');
+          dot.classList.remove('bg-white');
+        }
+      });
+
+      ['gad', 'phq', 'isi'].forEach(scaleKey => {
+        state[scaleKey].forEach((_, idx) => {
+          const badge = document.getElementById(`${scaleKey}-status-${idx}`);
+          if (badge) {
+            badge.textContent = '未选';
+            badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-200/70 text-slate-500 shrink-0';
+          }
+        });
+      });
+
+      try {
+        localStorage.removeItem(STORAGE_KEYS.DRAFT);
+      } catch (e) {}
+      updateProgressUI();
+      switchTab('profile');
+      showToast('已彻底清空当前页面及本机暂存作答数据');
+    }
+
+    function jumpToFirstUnanswered() {
+      const scales = ['gad', 'phq', 'isi'];
+      for (const s of scales) {
+        const idx = state[s].findIndex(v => v === null);
+        if (idx !== -1) {
+          switchTab(s);
+          setTimeout(() => {
+            const el = document.getElementById(`${s}-q-${idx}`);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el.classList.add('ring-2', 'ring-amberwarm-500');
+            }
+          }, 120);
+          return;
+        }
+      }
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('复制失败，请手动长按文本框全选复制');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyAIPrompt() {
+      const promptVal = document.getElementById('ai-prompt-output').value;
+      copyTextToClipboard(promptVal, '已复制去标识化 AI 提示词（不含姓名、年龄与生活习惯）');
+    }
+
+    function copyTextSummary() {
+      const gadScore = state.gad.reduce((s, v) => s + (v || 0), 0);
+      const phqScore = state.phq.reduce((s, v) => s + (v || 0), 0);
+      const isiScore = state.isi.reduce((s, v) => s + (v || 0), 0);
+      const summary = [
+        `【情绪与睡眠综合自测摘要（去标识化 · 纯内存计算）】`,
+        `测评时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`,
+        `• 焦虑量表 GAD-7：${gadScore}/21 分（${getGADLevel(gadScore).label}）`,
+        `• 抑郁量表 PHQ-9：${phqScore}/27 分（${getPHQLevel(phqScore).label}）`,
+        `• 失眠指数 ISI：${isiScore}/28 分（${getISILevel(isiScore).label}）`,
+        `注：本摘要已自动剥离姓名、年龄及个人生活习惯信息，仅作高校课堂教学与自我觉察参考，不构成临床诊断。`
+      ].join('\n');
+      copyTextToClipboard(summary, '已复制去标识化结果文本摘要至剪贴板');
+    }
+
+    function downloadResultCardImage() {
+      try {
+        const gadScore = state.gad.reduce((s, v) => s + (v || 0), 0);
+        const phqScore = state.phq.reduce((s, v) => s + (v || 0), 0);
+        const isiScore = state.isi.reduce((s, v) => s + (v || 0), 0);
+
+        const gadInfo = getGADLevel(gadScore);
+        const phqInfo = getPHQLevel(phqScore);
+        const isiInfo = getISILevel(isiScore);
+
+        const canvas = document.getElementById('export-canvas');
+        const ctx = canvas.getContext('2d');
+        const width = 900;
+        const height = 560;
+        canvas.width = width;
+        canvas.height = height;
+
+        ctx.fillStyle = '#FAF9F6';
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.fillStyle = '#2E6157';
+        ctx.fillRect(0, 0, width, 86);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('情绪与睡眠综合自测结果卡片（去标识化）', 44, 48);
+
+        ctx.fillStyle = '#C2D9D1';
+        ctx.font = '14px sans-serif';
+        ctx.fillText(`纯内存运算 · 已剥离姓名年龄与习惯明细   |   生成时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`, 44, 72);
+
+        const cards = [
+          { title: '焦虑自评 (GAD-7)', score: `${gadScore} / 21 分`, ratio: gadScore / 21, level: gadInfo.label, color: '#3D7A6E' },
+          { title: '抑郁自评 (PHQ-9)', score: `${phqScore} / 27 分`, ratio: phqScore / 27, level: phqInfo.label, color: '#4A7396' },
+          { title: '失眠指数 (ISI)', score: `${isiScore} / 28 分`, ratio: isiScore / 28, level: isiInfo.label, color: '#B8741E' }
+        ];
+
+        cards.forEach((c, idx) => {
+          const x = 44 + idx * 276;
+          const y = 122;
+          const w = 256;
+          const h = 250;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 16);
+          ctx.fill();
+          ctx.strokeStyle = '#E5E2DC';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(c.title, x + 22, y + 40);
+
+          ctx.fillStyle = '#1E293B';
+          ctx.font = 'bold 34px sans-serif';
+          ctx.fillText(c.score, x + 22, y + 95);
+
+          ctx.fillStyle = '#E2E8F0';
+          ctx.beginPath();
+          ctx.roundRect(x + 22, y + 120, w - 44, 12, 6);
+          ctx.fill();
+
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.roundRect(x + 22, y + 120, Math.max(8, (w - 44) * c.ratio), 12, 6);
+          ctx.fill();
+
+          ctx.fillStyle = c.color;
+          ctx.font = 'bold 16px sans-serif';
+          ctx.fillText(c.level, x + 22, y + 175);
+        });
+
+        ctx.fillStyle = '#F2EFE9';
+        ctx.beginPath();
+        ctx.roundRect(44, 405, width - 88, 105, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText('自我觉察与安全边界提示：', 66, 438);
+        ctx.fillStyle = '#475569';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('1. 本自测结果仅反映过去两周的主观状态筛查，供高校课程学习与作息自我管理参考，不能替代临床诊断。', 66, 466);
+        ctx.fillText('2. 若持续感到情绪低落、失眠困扰或出现自我伤害念头，请及时联系高校心理咨询中心或拨打全国心理援助热线 12356。', 66, 490);
+
+        const link = document.createElement('a');
+        link.download = `情绪与睡眠自测卡片_${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('已生成并保存去标识化本地结果图片卡片');
+      } catch (e) {
+        showToast('当前浏览器环境不支持图片下载，建议使用“复制文本摘要”或系统截图');
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-slate-800/95 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 animate-fade-in text-center';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+
+    // ==========================================
+    // 7. 本机浏览器自动默认保存（零云端上传 · 绝不公开）
+    // ==========================================
+    function saveDraftToLocal() {
+      try {
+        const payload = {
+          updatedAt: Date.now(),
+          profile: state.profile,
+          gad: state.gad,
+          phq: state.phq,
+          isi: state.isi
+        };
+        localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(payload));
+      } catch (e) {
+        // 忽略无痕模式下 localStorage 限制
+      }
+    }
+
+    function restoreDraftFromLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || !data.profile) return;
+
+        if (data.profile.name) {
+          state.profile.name = data.profile.name;
+          document.getElementById('input-name').value = data.profile.name;
+        }
+        if (data.profile.gender) {
+          selectGender(data.profile.gender);
+        }
+        if (data.profile.age !== undefined && data.profile.age !== '') {
+          state.profile.age = data.profile.age;
+          document.getElementById('input-age').value = data.profile.age;
+        }
+        if (data.profile.habits) {
+          Object.entries(data.profile.habits).forEach(([k, v]) => {
+            if (v) selectHabitOption(k, v);
+          });
+        }
+        if (data.profile.otherHabits) {
+          state.profile.otherHabits = data.profile.otherHabits;
+          document.getElementById('input-other-habits').value = data.profile.otherHabits;
+        }
+        if (data.profile.consentAgreed) {
+          state.profile.consentAgreed = true;
+          document.getElementById('checkbox-consent').checked = true;
+        }
+
+        if (Array.isArray(data.gad)) {
+          data.gad.forEach((s, i) => { if (s !== null) selectOption('gad', i, s); });
+        }
+        if (Array.isArray(data.phq)) {
+          data.phq.forEach((s, i) => { if (s !== null) selectOption('phq', i, s); });
+        }
+        if (Array.isArray(data.isi)) {
+          data.isi.forEach((s, i) => { if (s !== null) selectOption('isi', i, s); });
+        }
+      } catch (e) {
+        console.warn('恢复本机自动保存数据失败:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
